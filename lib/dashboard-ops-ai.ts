@@ -22,7 +22,7 @@ export interface AiGuild {
 export interface AiChannel {
   id: string
   name: string
-  /** text、voice、stage_voice、forum */
+  /** text、voice、stage、forum */
   type: string
   enabled: boolean
 }
@@ -73,7 +73,7 @@ export function unblockAiUser(userId: string): Promise<unknown> {
 const CHANNEL_TYPE_LABELS: Record<string, string> = {
   text: "文字",
   voice: "語音",
-  stage_voice: "舞台",
+  stage: "舞台",
   forum: "論壇",
 }
 
