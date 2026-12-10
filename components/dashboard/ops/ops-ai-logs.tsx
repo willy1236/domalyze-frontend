@@ -22,7 +22,14 @@ const th = "px-3 py-2 font-normal text-left"
 const td = "px-3 py-2 align-top"
 const text = `${td} min-w-40 max-w-72 whitespace-pre-wrap break-words`
 
-function DeleteReply({ entry, onDeleted }: { entry: AiLogEntry; onDeleted: (entry: AiLogEntry) => void }) {
+interface ReplyProps {
+  entry: AiLogEntry
+  onDeleted: (entry: AiLogEntry) => void
+  /** 刪除失敗後關掉對話框時呼叫，列表可能已經過時 */
+  onAbandoned: () => void
+}
+
+function DeleteReply({ entry, onDeleted, onAbandoned }: ReplyProps) {
   const [open, setOpen] = useState(false)
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState<string | null>(null)
@@ -38,7 +45,9 @@ function DeleteReply({ entry, onDeleted }: { entry: AiLogEntry; onDeleted: (entr
 
   const close = () => {
     setOpen(false)
+    if (error === null) return
     setError(null)
+    onAbandoned()
   }
 
   async function confirm() {
@@ -66,7 +75,7 @@ function DeleteReply({ entry, onDeleted }: { entry: AiLogEntry; onDeleted: (entr
           e.preventDefault()
           if (!busy) close()
         }}
-        onClose={close}
+        onClose={() => setOpen(false)}
         className="m-auto w-[calc(100%-2rem)] max-w-md rounded-md border border-primary/20 dark:border-champagne/25 bg-background-light dark:bg-background-dark text-inherit p-5 backdrop:bg-black/50"
       >
         <h3 id={`${uid}-title`} className="font-serif text-lg text-primary dark:text-silver">
@@ -91,7 +100,7 @@ function DeleteReply({ entry, onDeleted }: { entry: AiLogEntry; onDeleted: (entr
   )
 }
 
-function LogRow({ entry, onDeleted }: { entry: AiLogEntry; onDeleted: (entry: AiLogEntry) => void }) {
+function LogRow({ entry, onDeleted, onAbandoned }: ReplyProps) {
   const deleted = entry.reply_deleted_at !== null
   return (
     <tr className="border-t border-champagne/20">
@@ -118,7 +127,7 @@ function LogRow({ entry, onDeleted }: { entry: AiLogEntry; onDeleted: (entry: Ai
         {deleted ? (
           <p className={muted}>已刪除</p>
         ) : (
-          entry.reply_message_id !== null && <DeleteReply entry={entry} onDeleted={onDeleted} />
+          entry.reply_message_id !== null && <DeleteReply entry={entry} onDeleted={onDeleted} onAbandoned={onAbandoned} />
         )}
       </td>
     </tr>
@@ -163,7 +172,7 @@ export function OpsAiLogs() {
   const pager = usePager()
   const { offset } = pager
   const fetcher = useCallback((signal: AbortSignal) => fetchAiLogs({ ...filter, offset }, signal), [filter, offset])
-  const { data, error, failed, setData } = useLoad(fetcher, { keepPrevious: true })
+  const { data, error, failed, reload, setData } = useLoad(fetcher, { keepPrevious: true })
 
   if (isNotBotOwner(error)) return <OpsForbidden />
 
@@ -202,7 +211,7 @@ export function OpsAiLogs() {
             </thead>
             <tbody>
               {data.entries.map((entry) => (
-                <LogRow key={entry.id} entry={entry} onDeleted={replace} />
+                <LogRow key={entry.id} entry={entry} onDeleted={replace} onAbandoned={() => void reload()} />
               ))}
             </tbody>
           </table>
