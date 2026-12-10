@@ -21,6 +21,14 @@ const entry: AiLogEntry = {
   reply_message_id: "940000000000000004",
   outcome: "replied",
   reply_deleted_at: null,
+  failure_kind: null,
+  sent_requests: null,
+  input_tokens: null,
+  output_tokens: null,
+  duration_ms: null,
+  config_version: null,
+  base_version: null,
+  tool_calls: null,
 }
 
 let container: HTMLDivElement
