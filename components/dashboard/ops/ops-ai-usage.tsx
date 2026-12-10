@@ -23,27 +23,33 @@ const danger = "text-red-600 dark:text-red-400"
 const fmt = new Intl.NumberFormat("zh-TW")
 const cell = "px-4 py-2 text-right"
 
+/** 展開後的成員列，跟伺服器列共用同一個表格的欄位 */
 function Members({ guildId, day }: { guildId: string; day: string }) {
   const fetcher = useCallback((signal: AbortSignal) => fetchAiUsageMembers(guildId, day, signal), [guildId, day])
   const { data, failed } = useLoad(fetcher)
 
-  if (failed) return <p className={`px-4 py-2 text-xs ${muted}`}>無法載入成員用量，請稍後再試。</p>
-  if (data === null) return <p className={`px-4 py-2 text-xs ${muted}`}>載入中…</p>
-  if (data.members.length === 0) return <p className={`px-4 py-2 text-xs ${muted}`}>沒有成員用量</p>
+  const note = failed ? "無法載入成員用量，請稍後再試。" : data === null ? "載入中…" : data.members.length === 0 ? "沒有成員用量" : null
+  if (note !== null || data === null) {
+    return (
+      <tr>
+        <td colSpan={5} className={`py-1 pl-10 pr-4 text-xs ${muted}`}>
+          {note}
+        </td>
+      </tr>
+    )
+  }
   return (
-    <table className="w-full text-xs tabular-nums">
-      <tbody>
-        {data.members.map((member) => (
-          <tr key={member.user_id}>
-            <td className="py-1 pl-10 pr-4 text-left">{memberLabel(member)}</td>
-            <td className="px-4 py-1 text-right">{fmt.format(member.calls)}</td>
-            <td className="px-4 py-1 text-right">{fmt.format(member.tokens)}</td>
-            <td className="px-4 py-1 text-right">{fmt.format(member.limited)}</td>
-            <td className="px-4 py-1" />
-          </tr>
-        ))}
-      </tbody>
-    </table>
+    <>
+      {data.members.map((member) => (
+        <tr key={member.user_id} className="text-xs">
+          <td className="py-1 pl-10 pr-4 text-left">{memberLabel(member)}</td>
+          <td className="px-4 py-1 text-right">{fmt.format(member.calls)}</td>
+          <td className="px-4 py-1 text-right">{fmt.format(member.tokens)}</td>
+          <td className="px-4 py-1 text-right">{fmt.format(member.limited)}</td>
+          <td className="px-4 py-1" />
+        </tr>
+      ))}
+    </>
   )
 }
 
@@ -70,13 +76,7 @@ function GuildRows({ guild, day }: { guild: AiGuildUsage; day: string }) {
         <td className={cell}>{fmt.format(guild.limited)}</td>
         <td className={`${cell} whitespace-nowrap`}>{guild.at_limit && <span className={danger}>已達上限</span>}</td>
       </tr>
-      {open && (
-        <tr>
-          <td colSpan={5} className="pb-2">
-            <Members guildId={guild.id} day={day} />
-          </td>
-        </tr>
-      )}
+      {open && <Members guildId={guild.id} day={day} />}
     </>
   )
 }
