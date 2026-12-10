@@ -7,6 +7,13 @@ import fixture from "./dashboard-ops-ai-contract.fixture.json"
 import type { AiSafetyEventDetail } from "./dashboard-ops-ai-events"
 import type { AiLogEntry } from "./dashboard-ops-ai-logs"
 import type { AiMemberMemories } from "./dashboard-ops-ai-memories"
+import type {
+  AiTopic,
+  AiTopicDetail,
+  AiTopicStats,
+  AiVersionContent,
+  AiVersionGroup,
+} from "./dashboard-ops-ai-topics"
 import type { AiMemberUsage, AiRuntimeConfig, AiUsage } from "./dashboard-ops-ai-usage"
 
 type Kind<T> = T extends string ? "string" : T extends number ? "number" : T extends boolean ? "boolean" : never
@@ -15,12 +22,16 @@ type Kind<T> = T extends string ? "string" : T extends number ? "number" : T ext
 type Schema<T> = [T] extends [(infer E)[]]
   ? readonly [Schema<E>]
   : [T] extends [object]
-    ? { [K in keyof T]-?: Schema<T[K]> }
+    ? string extends keyof T
+      ? "object"
+      : { [K in keyof T]-?: Schema<T[K]> }
     : null extends T
-      ? `${Kind<NonNullable<T>>}|null`
+      ? [NonNullable<T>] extends [(infer E)[]]
+        ? { readonly orNull: readonly [Schema<E>] }
+        : `${Kind<NonNullable<T>>}|null`
       : Kind<T>
 
-type Node = string | readonly [Node] | { [key: string]: Node }
+type Node = string | readonly [Node] | { readonly orNull: Node } | { [key: string]: Node }
 
 /** 回傳與 schema 不符的路徑 */
 function mismatches(schema: Node, value: unknown, path: string): string[] {
@@ -32,6 +43,7 @@ function mismatches(schema: Node, value: unknown, path: string): string[] {
     if (!Array.isArray(value) || value.length === 0) return [`${path} 應為非空陣列`]
     return value.flatMap((item, i) => mismatches(schema[0], item, `${path}[${i}]`))
   }
+  if ("orNull" in schema) return value === null ? [] : mismatches(schema.orNull as Node, value, path)
   if (typeof value !== "object" || value === null) return [`${path} 應為物件`]
   const fields = schema as { [key: string]: Node }
   const record = value as Record<string, unknown>
@@ -84,6 +96,58 @@ const logEntry: Schema<AiLogEntry> = {
   reply_message_id: "string|null",
   outcome: "string",
   reply_deleted_at: "string|null",
+  failure_kind: "string|null",
+  sent_requests: "number|null",
+  input_tokens: "number|null",
+  output_tokens: "number|null",
+  duration_ms: "number|null",
+  config_version: "string|null",
+  base_version: "string|null",
+  tool_calls: { orNull: [{ name: "string", args: "string", result: "string", ok: "boolean" }] },
+}
+const topic: Schema<AiTopic> = {
+  id: "string",
+  guild_id: "string",
+  guild_name: "string|null",
+  channel_id: "string",
+  channel_name: "string|null",
+  started_at: "string",
+  ended_at: "string",
+  row_count: "number",
+  exchange_count: "number|null",
+  config_version: "string|null",
+  mixed_version: "boolean",
+  analyzer_version: "string|null",
+  status: "string",
+  resolved: "string|null",
+  corrected: "boolean|null",
+  dissatisfied: "boolean|null",
+  category: "string|null",
+  summary: "string|null",
+  analyzed_at: "string|null",
+}
+const topicDetail: Schema<AiTopicDetail> = { ...topic, entries: [logEntry], expired_count: "number" }
+const topicStats: Schema<AiTopicStats> = {
+  total: "number",
+  categories: { none: "number", tool: "number", persona: "number", knowledge: "number", other: "number" },
+  unresolved: "number",
+  corrected: "number",
+  dissatisfied: "number",
+  skipped: "number",
+  failed: "number",
+  analyzer_versions: ["string"],
+}
+const versionGroup: Schema<AiVersionGroup> = {
+  base_version: "string",
+  first_seen_at: "string",
+  topic_count: "number",
+  versions: [{ version: "string", first_seen_at: "string", topic_count: "number" }],
+}
+const versionContent: Schema<AiVersionContent> = {
+  version: "string",
+  base_version: "string",
+  first_seen_at: "string",
+  snapshot: "object",
 }
 const safetyEvent: Schema<AiSafetyEventDetail> = {
   id: "string",
@@ -122,6 +186,11 @@ const SCHEMAS: Record<keyof typeof fixture, Node> = {
   AiMemberUsage: memberUsage,
   AiRuntimeConfig: config,
   AiLogEntry: logEntry,
+  AiTopic: topic,
+  AiTopicDetail: topicDetail,
+  AiTopicStats: topicStats,
+  AiVersionGroup: versionGroup,
+  AiVersionContent: versionContent,
   AiSafetyEventDetail: safetyEvent,
   AiMemberMemories: memories,
 }

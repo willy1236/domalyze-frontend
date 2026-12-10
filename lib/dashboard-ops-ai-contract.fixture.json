@@ -5,26 +5,72 @@
       "name": "乙",
       "icon_url": null,
       "enabled": true,
-      "disabled_channels": [{ "id": "940000000000000103", "name": "論壇" }]
+      "disabled_channels": [
+        {
+          "id": "940000000000000103",
+          "name": "論壇"
+        }
+      ]
     }
   ],
-  "AiChannel": [{ "id": "940000000000000102", "name": "語音", "type": "voice", "enabled": false }],
+  "AiChannel": [
+    {
+      "id": "940000000000000102",
+      "name": "語音",
+      "type": "voice",
+      "enabled": false
+    }
+  ],
   "AiBlock": [
-    { "user_id": "940000000000000201", "name": "小明", "note": "洗版", "blocked_at": "2026-11-20T12:00:00+08:00" },
-    { "user_id": "940000000000000202", "name": null, "note": null, "blocked_at": "2026-11-20T12:00:00+08:00" }
+    {
+      "user_id": "940000000000000201",
+      "name": "小明",
+      "note": "洗版",
+      "blocked_at": "2026-11-20T12:00:00+08:00"
+    },
+    {
+      "user_id": "940000000000000202",
+      "name": null,
+      "note": null,
+      "blocked_at": "2026-11-20T12:00:00+08:00"
+    }
   ],
   "AiUsage": [
     {
       "day": "2026-11-20",
-      "key_usage": { "day": "2026-11-19", "calls": 3, "limit": 490 },
+      "key_usage": {
+        "day": "2026-11-19",
+        "calls": 3,
+        "limit": 490
+      },
       "guilds": [
-        { "id": "940000000000000001", "name": null, "calls": 2, "tokens": 20, "limited": 0, "at_limit": false }
+        {
+          "id": "940000000000000001",
+          "name": null,
+          "calls": 2,
+          "tokens": 20,
+          "limited": 0,
+          "at_limit": false
+        }
       ]
     }
   ],
-  "AiMemberUsage": [{ "user_id": "0", "name": null, "calls": 2, "tokens": 20, "limited": 0 }],
+  "AiMemberUsage": [
+    {
+      "user_id": "0",
+      "name": null,
+      "calls": 2,
+      "tokens": 20,
+      "limited": 0
+    }
+  ],
   "AiRuntimeConfig": [
-    { "daily_token_limit": 200000, "per_minute_limit": 6, "proactive_cooldown_seconds": 600, "daily_call_limit": 490 }
+    {
+      "daily_token_limit": 200000,
+      "per_minute_limit": 6,
+      "proactive_cooldown_seconds": 600,
+      "daily_call_limit": 490
+    }
   ],
   "AiLogEntry": [
     {
@@ -41,7 +87,22 @@
       "reply_content": "在。",
       "reply_message_id": "940000000000000004",
       "outcome": "replied",
-      "reply_deleted_at": null
+      "reply_deleted_at": null,
+      "failure_kind": "request_limit",
+      "sent_requests": 2,
+      "input_tokens": 1200,
+      "output_tokens": 34,
+      "duration_ms": 4567,
+      "config_version": "aaaaaaaaaaaa",
+      "base_version": "bbbbbbbbbbbb",
+      "tool_calls": [
+        {
+          "name": "query_mcserver_status",
+          "args": "{\"server\": \"生存服\"}",
+          "result": "在線",
+          "ok": true
+        }
+      ]
     },
     {
       "id": "13",
@@ -57,7 +118,15 @@
       "reply_content": null,
       "reply_message_id": null,
       "outcome": "safety_blocked",
-      "reply_deleted_at": "2026-11-20T13:00:00+08:00"
+      "reply_deleted_at": "2026-11-20T13:00:00+08:00",
+      "failure_kind": null,
+      "sent_requests": null,
+      "input_tokens": null,
+      "output_tokens": null,
+      "duration_ms": null,
+      "config_version": null,
+      "base_version": null,
+      "tool_calls": null
     }
   ],
   "AiSafetyEventDetail": [
@@ -90,6 +159,176 @@
           "created_at": "2026-11-20T12:00:00+08:00"
         }
       ]
+    }
+  ],
+  "AiTopic": [
+    {
+      "id": "1",
+      "guild_id": "940000000000000001",
+      "guild_name": null,
+      "channel_id": "940000000000000002",
+      "channel_name": null,
+      "started_at": "2026-11-20T12:00:00+08:00",
+      "ended_at": "2026-11-20T12:10:00+08:00",
+      "row_count": 3,
+      "exchange_count": 2,
+      "config_version": "aaaaaaaaaaaa",
+      "mixed_version": false,
+      "analyzer_version": "cccccccccccc",
+      "status": "done",
+      "resolved": "no",
+      "corrected": true,
+      "dissatisfied": false,
+      "category": "tool",
+      "summary": "查詢伺服器狀態失敗",
+      "analyzed_at": "2026-11-20T12:45:00+08:00"
+    },
+    {
+      "id": "2",
+      "guild_id": "940000000000000001",
+      "guild_name": null,
+      "channel_id": "940000000000000002",
+      "channel_name": null,
+      "started_at": "2026-11-20T12:00:00+08:00",
+      "ended_at": "2026-11-20T12:10:00+08:00",
+      "row_count": 3,
+      "exchange_count": null,
+      "config_version": null,
+      "mixed_version": false,
+      "analyzer_version": null,
+      "status": "pending",
+      "resolved": null,
+      "corrected": null,
+      "dissatisfied": null,
+      "category": null,
+      "summary": null,
+      "analyzed_at": null
+    }
+  ],
+  "AiTopicDetail": [
+    {
+      "id": "1",
+      "guild_id": "940000000000000001",
+      "guild_name": null,
+      "channel_id": "940000000000000002",
+      "channel_name": null,
+      "started_at": "2026-11-20T12:00:00+08:00",
+      "ended_at": "2026-11-20T12:10:00+08:00",
+      "row_count": 3,
+      "exchange_count": 2,
+      "config_version": "aaaaaaaaaaaa",
+      "mixed_version": false,
+      "analyzer_version": "cccccccccccc",
+      "status": "done",
+      "resolved": "no",
+      "corrected": true,
+      "dissatisfied": false,
+      "category": "tool",
+      "summary": "查詢伺服器狀態失敗",
+      "analyzed_at": "2026-11-20T12:45:00+08:00",
+      "entries": [
+        {
+          "id": "12",
+          "at": "2026-11-20T12:00:00+08:00",
+          "guild_id": "940000000000000001",
+          "guild_name": "測試伺服器",
+          "channel_id": "940000000000000002",
+          "channel_name": "general",
+          "user_id": "940000000000000003",
+          "user_name": "小明",
+          "kind": "reply",
+          "trigger_content": "星羽在嗎",
+          "reply_content": "在。",
+          "reply_message_id": "940000000000000004",
+          "outcome": "replied",
+          "reply_deleted_at": null,
+          "failure_kind": "request_limit",
+          "sent_requests": 2,
+          "input_tokens": 1200,
+          "output_tokens": 34,
+          "duration_ms": 4567,
+          "config_version": "aaaaaaaaaaaa",
+          "base_version": "bbbbbbbbbbbb",
+          "tool_calls": [
+            {
+              "name": "query_mcserver_status",
+              "args": "{\"server\": \"生存服\"}",
+              "result": "在線",
+              "ok": true
+            }
+          ]
+        },
+        {
+          "id": "13",
+          "at": "2026-11-20T12:00:00+08:00",
+          "guild_id": "940000000000000001",
+          "guild_name": null,
+          "channel_id": "940000000000000002",
+          "channel_name": null,
+          "user_id": "0",
+          "user_name": null,
+          "kind": "proactive",
+          "trigger_content": "有人嗎",
+          "reply_content": null,
+          "reply_message_id": null,
+          "outcome": "safety_blocked",
+          "reply_deleted_at": "2026-11-20T13:00:00+08:00",
+          "failure_kind": null,
+          "sent_requests": null,
+          "input_tokens": null,
+          "output_tokens": null,
+          "duration_ms": null,
+          "config_version": null,
+          "base_version": null,
+          "tool_calls": null
+        }
+      ],
+      "expired_count": 1
+    }
+  ],
+  "AiTopicStats": [
+    {
+      "total": 3,
+      "categories": {
+        "none": 1,
+        "tool": 1,
+        "persona": 1,
+        "knowledge": 0,
+        "other": 0
+      },
+      "unresolved": 1,
+      "corrected": 1,
+      "dissatisfied": 1,
+      "skipped": 1,
+      "failed": 2,
+      "analyzer_versions": [
+        "cccccccccccc"
+      ]
+    }
+  ],
+  "AiVersionGroup": [
+    {
+      "base_version": "bbbbbbbbbbbb",
+      "first_seen_at": "2026-11-01T12:00:00+08:00",
+      "topic_count": 3,
+      "versions": [
+        {
+          "version": "aaaaaaaaaaaa",
+          "first_seen_at": "2026-11-01T12:00:00+08:00",
+          "topic_count": 3
+        }
+      ]
+    }
+  ],
+  "AiVersionContent": [
+    {
+      "version": "aaaaaaaaaaaa",
+      "base_version": "bbbbbbbbbbbb",
+      "first_seen_at": "2026-11-01T12:00:00+08:00",
+      "snapshot": {
+        "persona": "星羽",
+        "request_limit": 4
+      }
     }
   ]
 }

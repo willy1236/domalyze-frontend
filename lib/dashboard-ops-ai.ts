@@ -5,6 +5,7 @@ import { DashboardApiError, dashboardFetch } from "./dashboard-api"
 export const OPS_AI_PATH = "/dashboard/ops/ai"
 export const OPS_AI_USAGE_PATH = `${OPS_AI_PATH}/usage`
 export const OPS_AI_LOGS_PATH = `${OPS_AI_PATH}/logs`
+export const OPS_AI_TOPICS_PATH = `${OPS_AI_PATH}/topics`
 export const OPS_AI_EVENTS_PATH = `${OPS_AI_PATH}/events`
 export const OPS_AI_MEMORIES_PATH = `${OPS_AI_PATH}/memories`
 

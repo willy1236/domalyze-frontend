@@ -7,6 +7,7 @@ import {
   OPS_AI_LOGS_PATH,
   OPS_AI_MEMORIES_PATH,
   OPS_AI_PATH,
+  OPS_AI_TOPICS_PATH,
   OPS_AI_USAGE_PATH,
 } from "@/lib/dashboard-ops-ai"
 
@@ -14,6 +15,7 @@ const TABS = [
   { href: OPS_AI_PATH, label: "伺服器與封鎖", active: (p: string) => p === OPS_AI_PATH },
   { href: OPS_AI_USAGE_PATH, label: "用量", active: (p: string) => p.startsWith(OPS_AI_USAGE_PATH) },
   { href: OPS_AI_LOGS_PATH, label: "對話紀錄", active: (p: string) => p.startsWith(OPS_AI_LOGS_PATH) },
+  { href: OPS_AI_TOPICS_PATH, label: "話題分析", active: (p: string) => p.startsWith(OPS_AI_TOPICS_PATH) },
   { href: OPS_AI_EVENTS_PATH, label: "可疑事件", active: (p: string) => p.startsWith(OPS_AI_EVENTS_PATH) },
   { href: OPS_AI_MEMORIES_PATH, label: "成員記憶", active: (p: string) => p.startsWith(OPS_AI_MEMORIES_PATH) },
 ]
