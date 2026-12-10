@@ -1,0 +1,95 @@
+{
+  "AiGuild": [
+    {
+      "id": "940000000000000001",
+      "name": "乙",
+      "icon_url": null,
+      "enabled": true,
+      "disabled_channels": [{ "id": "940000000000000103", "name": "論壇" }]
+    }
+  ],
+  "AiChannel": [{ "id": "940000000000000102", "name": "語音", "type": "voice", "enabled": false }],
+  "AiBlock": [
+    { "user_id": "940000000000000201", "name": "小明", "note": "洗版", "blocked_at": "2026-11-20T12:00:00+08:00" },
+    { "user_id": "940000000000000202", "name": null, "note": null, "blocked_at": "2026-11-20T12:00:00+08:00" }
+  ],
+  "AiUsage": [
+    {
+      "day": "2026-11-20",
+      "key_usage": { "day": "2026-11-19", "calls": 3, "limit": 490 },
+      "guilds": [
+        { "id": "940000000000000001", "name": null, "calls": 2, "tokens": 20, "limited": 0, "at_limit": false }
+      ]
+    }
+  ],
+  "AiMemberUsage": [{ "user_id": "0", "name": null, "calls": 2, "tokens": 20, "limited": 0 }],
+  "AiRuntimeConfig": [
+    { "daily_token_limit": 200000, "per_minute_limit": 6, "proactive_cooldown_seconds": 600, "daily_call_limit": 490 }
+  ],
+  "AiLogEntry": [
+    {
+      "id": "12",
+      "at": "2026-11-20T12:00:00+08:00",
+      "guild_id": "940000000000000001",
+      "guild_name": "測試伺服器",
+      "channel_id": "940000000000000002",
+      "channel_name": "general",
+      "user_id": "940000000000000003",
+      "user_name": "小明",
+      "kind": "reply",
+      "trigger_content": "星羽在嗎",
+      "reply_content": "在。",
+      "reply_message_id": "940000000000000004",
+      "outcome": "replied",
+      "reply_deleted_at": null
+    },
+    {
+      "id": "13",
+      "at": "2026-11-20T12:00:00+08:00",
+      "guild_id": "940000000000000001",
+      "guild_name": null,
+      "channel_id": "940000000000000002",
+      "channel_name": null,
+      "user_id": "0",
+      "user_name": null,
+      "kind": "proactive",
+      "trigger_content": "有人嗎",
+      "reply_content": null,
+      "reply_message_id": null,
+      "outcome": "safety_blocked",
+      "reply_deleted_at": "2026-11-20T13:00:00+08:00"
+    }
+  ],
+  "AiSafetyEventDetail": [
+    {
+      "id": "7",
+      "at": "2026-11-20T12:00:00+08:00",
+      "kind": "proactive",
+      "guild_id": "940000000000000001",
+      "guild_name": null,
+      "channel_id": "940000000000000002",
+      "channel_name": null,
+      "user_id": null,
+      "user_name": null,
+      "trigger_message_id": "940000000000000005",
+      "message_url": "https://discord.com/channels/940000000000000001/940000000000000002/940000000000000005",
+      "reason": null,
+      "context": "對話內容",
+      "detail": "例外全文"
+    }
+  ],
+  "AiMemberMemories": [
+    {
+      "disabled": false,
+      "memories": [
+        {
+          "id": "3",
+          "content": "我喜歡貓",
+          "source_guild_id": "940000000000000001",
+          "source_guild_name": null,
+          "created_at": "2026-11-20T12:00:00+08:00"
+        }
+      ]
+    }
+  ]
+}
