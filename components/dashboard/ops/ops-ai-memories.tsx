@@ -78,7 +78,7 @@ function DeleteButton({ label, title, summary, onDelete, onDeleted, onAbandoned 
           if (!busy) close()
         }}
         onClose={() => setOpen(false)}
-        className="m-auto w-[calc(100%-2rem)] max-w-md rounded-md border border-primary/20 dark:border-champagne/25 bg-background-light dark:bg-background-dark text-inherit p-5 backdrop:bg-black/50"
+        className="m-auto w-[calc(100%-2rem)] max-w-md rounded-md border border-primary/20 dark:border-champagne/25 bg-background-light dark:bg-background-dark text-inherit text-left whitespace-normal p-5 backdrop:bg-black/50"
       >
         <h3 id={`${uid}-title`} className="font-serif text-lg text-primary dark:text-silver">
           {title}
