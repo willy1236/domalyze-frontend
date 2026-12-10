@@ -135,13 +135,21 @@ function GuildRow({ guild, onChanged }: { guild: AiGuild; onChanged: () => Promi
 
 /**
  * bot 所在的伺服器與各自的 AI 開關，展開可開關單一頻道；下方接封鎖清單。
- * 封鎖清單等伺服器清單確認是 bot owner 後才載入，不是 owner 時只顯示一次 OpsForbidden。
+ * 封鎖清單等伺服器清單有結果後才載入，不是 owner 時只顯示一次 OpsForbidden。
+ * 伺服器清單載入失敗（例如 bot 未就緒）時封鎖清單仍可用，後端的 /blocks 不需要 bot。
  */
 export function OpsAiGuilds() {
   const { data, error, failed, reload } = useLoad(fetchAiGuilds, { keepPrevious: true })
 
   if (isNotBotOwner(error)) return <OpsForbidden />
-  if (failed) return <p className={muted}>無法載入伺服器清單，請稍後重新整理頁面再試。</p>
+  if (failed) {
+    return (
+      <>
+        <p className={muted}>無法載入伺服器清單，請稍後重新整理頁面再試。</p>
+        <OpsAiBlocks />
+      </>
+    )
+  }
   if (data === null) return <p className={muted}>載入中…</p>
 
   const enabledCount = data.guilds.filter((g) => g.enabled).length
