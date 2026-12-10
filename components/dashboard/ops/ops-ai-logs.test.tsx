@@ -79,6 +79,21 @@ async function failDelete(failure: { status: number; error: string }, after: AiL
   await click("取消")
 }
 
+describe("tool 呼叫", () => {
+  it("點「tool N」才列出名稱、參數、結果與失敗標示", async () => {
+    const calls = [{ name: "query_mcserver_status", args: '{"server": "生存服"}', result: "找不到伺服器", ok: false }]
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(async () => Response.json({ entries: [{ ...entry, tool_calls: calls }], has_next: false })),
+    )
+    await act(async () => root.render(<OpsAiLogs />))
+    expect(container.textContent).not.toContain("query_mcserver_status")
+    await act(async () => container.querySelector<HTMLButtonElement>("button[aria-expanded]")!.click())
+    for (const part of ["query_mcserver_status", '{"server": "生存服"}', "找不到伺服器", "失敗"])
+      expect(container.textContent).toContain(part)
+  })
+})
+
 describe("刪除 bot 回覆失敗後關閉對話框", () => {
   it("紀錄已不存在（404）時，該列從列表消失", async () => {
     await failDelete({ status: 404, error: "log_not_found" }, [])

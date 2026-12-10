@@ -1,6 +1,7 @@
 // bot owner 營運入口 AI 分頁的對話紀錄頁：最近 30 天的 AI 對話，與刪除 bot 的回覆。
 
 import { DashboardApiError, dashboardFetch } from "./dashboard-api"
+import { queryString } from "./query-string"
 
 export type AiFailureKind =
   | "safety"
@@ -58,13 +59,12 @@ export function fetchAiLogs(
   query: { guildId: string; userId: string; offset: number },
   signal?: AbortSignal,
 ): Promise<{ entries: AiLogEntry[]; has_next: boolean }> {
-  const params = new URLSearchParams()
-  const guildId = query.guildId.trim()
-  const userId = query.userId.trim()
-  if (guildId !== "") params.set("guild_id", guildId)
-  if (userId !== "") params.set("user_id", userId)
-  params.set("offset", String(query.offset))
-  return dashboardFetch(`${API}?${params}`, {}, { signal })
+  const params = queryString({
+    guild_id: query.guildId.trim(),
+    user_id: query.userId.trim(),
+    offset: String(query.offset),
+  })
+  return dashboardFetch(`${API}${params}`, {}, { signal })
 }
 
 /** 刪除 Discord 上的 bot 回覆；成功時回傳標示已刪除的紀錄 */

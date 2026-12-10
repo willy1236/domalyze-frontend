@@ -16,6 +16,7 @@ import {
 } from "@/lib/dashboard-ops-ai-logs"
 import { isValidId } from "@/lib/dashboard-ops-discord"
 import { useLoad } from "@/lib/use-load"
+import { DisclosureButton } from "./ops-disclosure-button"
 import { OpsForbidden } from "./ops-forbidden"
 import { Pager, usePager } from "./ops-ai-pager"
 
@@ -159,17 +160,9 @@ function LogRow({ entry, deletion }: { entry: AiLogEntry; deletion?: Deletion })
           {entry.failure_kind !== null && <p className={danger}>{FAILURE_LABELS[entry.failure_kind]}</p>}
           <p className={`text-xs tabular-nums ${muted}`}>{usageText(entry)}</p>
           {calls.length > 0 && (
-            <button
-              type="button"
-              aria-expanded={toolsOpen}
-              onClick={() => setToolsOpen(!toolsOpen)}
-              className="inline-flex items-center gap-2 text-xs underline-offset-2 hover:underline hover:text-primary dark:hover:text-champagne"
-            >
-              <span aria-hidden className={muted}>
-                {toolsOpen ? "▾" : "▸"}
-              </span>
+            <DisclosureButton open={toolsOpen} onToggle={() => setToolsOpen(!toolsOpen)} className="text-xs">
               tool {calls.length}
-            </button>
+            </DisclosureButton>
           )}
           {deleted ? (
             <p className={muted}>已刪除</p>

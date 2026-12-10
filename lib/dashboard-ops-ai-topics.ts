@@ -2,6 +2,7 @@
 
 import { DashboardApiError, dashboardFetch } from "./dashboard-api"
 import type { AiLogEntry } from "./dashboard-ops-ai-logs"
+import { queryString } from "./query-string"
 
 export type AiTopicCategory = "none" | "tool" | "persona" | "knowledge" | "other"
 
@@ -73,11 +74,6 @@ export interface AiTopicFilter {
 
 const API = "/dashboard/ops/ai"
 
-function query(params: Record<string, string>): string {
-  const search = new URLSearchParams(Object.entries(params).filter(([, value]) => value !== "")).toString()
-  return search === "" ? "" : `?${search}`
-}
-
 /** 依時間新到舊；篩選欄位空白表示不篩選 */
 export function fetchAiTopics(
   filter: AiTopicFilter,
@@ -85,7 +81,7 @@ export function fetchAiTopics(
   signal?: AbortSignal,
 ): Promise<{ entries: AiTopic[]; has_next: boolean }> {
   const { guildId, category, version } = filter
-  const params = query({ guild_id: guildId.trim(), category, version, offset: String(offset) })
+  const params = queryString({ guild_id: guildId.trim(), category, version, offset: String(offset) })
   return dashboardFetch(`${API}/topics${params}`, {}, { signal })
 }
 
@@ -94,7 +90,7 @@ export function fetchAiTopicStats(
   { guildId, version, compare }: { guildId: string; version: string; compare: boolean },
   signal?: AbortSignal,
 ): Promise<AiTopicStats> {
-  const params = query({ guild_id: guildId.trim(), version, compare: compare ? "true" : "" })
+  const params = queryString({ guild_id: guildId.trim(), version, compare: compare ? "true" : "" })
   return dashboardFetch(`${API}/topics/stats${params}`, {}, { signal })
 }
 
@@ -129,6 +125,16 @@ export const STATUS_LABELS: Record<Exclude<AiTopic["status"], "done">, string> =
   pending: "待分析",
   skipped: "略過",
   failed: "分析失敗",
+}
+
+/** 全域版本與完整版本都是同樣長度的雜湊，全域版本加前綴區分 */
+export function versionLabel(version: string, groups: AiVersionGroup[]): string {
+  return groups.some((group) => group.base_version === version) ? `全域 ${version}` : version
+}
+
+/** 話題的紀錄則數；送進分析的則數不同時一併標出 */
+export function topicCountText({ row_count, exchange_count }: Pick<AiTopic, "row_count" | "exchange_count">): string {
+  return exchange_count === null || exchange_count === row_count ? String(row_count) : `${row_count}（分析 ${exchange_count}）`
 }
 
 /** 比例一律附分子與分母；沒有分母時為「—」 */
