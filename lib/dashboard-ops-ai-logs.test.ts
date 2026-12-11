@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it, vi } from "vitest"
 import { DashboardApiError } from "./dashboard-api"
-import { type AiLogEntry, aiLogErrorText, deleteAiLogReply, fetchAiLogs } from "./dashboard-ops-ai-logs"
+import { type AiLogEntry, aiLogErrorText, deleteAiLogReply, FAILURE_LABELS, fetchAiLogs, usageText } from "./dashboard-ops-ai-logs"
 
 const entry: AiLogEntry = {
   id: "12",
@@ -17,6 +17,14 @@ const entry: AiLogEntry = {
   reply_message_id: "940000000000000004",
   outcome: "replied",
   reply_deleted_at: null,
+  failure_kind: null,
+  sent_requests: null,
+  input_tokens: null,
+  output_tokens: null,
+  duration_ms: null,
+  config_version: null,
+  base_version: null,
+  tool_calls: null,
 }
 
 describe("ops_ai_logs 端點", () => {
@@ -133,5 +141,32 @@ describe("aiLogErrorText", () => {
     expect(aiLogErrorText(err(500, null))).toBe("操作失敗，請稍後再試。")
     expect(aiLogErrorText(err(400, "unknown_code"))).toBe("操作失敗，請稍後再試。")
     expect(aiLogErrorText(new TypeError("Failed to fetch"))).toBe("操作失敗，請稍後再試。")
+  })
+})
+
+describe("usageText", () => {
+  it("請求次數、token、秒數、版本串成一行", () => {
+    const text = usageText({
+      ...entry,
+      sent_requests: 2,
+      input_tokens: 1200,
+      output_tokens: 34,
+      duration_ms: 4567,
+      config_version: "aaaaaaaaaaaa",
+    })
+    expect(text).toBe("請求 2 次 · token 入 1,200／出 34 · 4.6 秒 · 版本 aaaaaaaaaaaa")
+  })
+
+  it("舊紀錄全為 null 時顯示 —", () => {
+    expect(usageText(entry)).toBe("—")
+  })
+
+  it("超過上限的紀錄只有請求次數 0", () => {
+    expect(usageText({ ...entry, outcome: "limited", sent_requests: 0 })).toBe("請求 0 次")
+  })
+
+  it("各失敗原因的中文標籤互不相同", () => {
+    const labels = Object.values(FAILURE_LABELS)
+    expect(new Set(labels).size).toBe(labels.length)
   })
 })
