@@ -26,25 +26,38 @@ const twitchUser: DashboardUser = {
   is_bot_owner: false,
 }
 
+const domalyzeUser: DashboardUser = { ...discordUser, account: { username: "someone" }, login_method: "domalyze" }
+
+const enabledLabels = (user: DashboardUser) => dashboardNav(user).filter((i) => i.lockedHint === null).map((i) => i.label)
+const disabledLabels = (user: DashboardUser) => dashboardNav(user).filter((i) => i.lockedHint !== null).map((i) => i.label)
+
 describe("dashboardNav", () => {
-  it("有 Discord 身分時顯示「我的」與「伺服器」", () => {
-    expect(dashboardNav(discordUser).map((i) => i.label)).toEqual(["我的", "Discord 伺服器"])
+  it("Discord 登入沒有頻道時，「頻道」灰掉顯示", () => {
+    expect(enabledLabels(discordUser)).toEqual(["我的", "Discord 伺服器"])
+    expect(disabledLabels(discordUser)).toEqual(["Twitch 頻道"])
+    expect(dashboardNav(discordUser).find((i) => i.label === "Twitch 頻道")?.lockedHint).toBe("綁定析域帳號或使用 Twitch 登入即可使用")
   })
-  it("只有 Twitch 身分時不顯示「伺服器」，有頻道所以顯示「頻道」", () => {
-    expect(dashboardNav(twitchUser).map((i) => i.label)).toEqual(["我的", "Twitch 頻道"])
+  it("Twitch 登入沒有 Discord 身分時，「伺服器」灰掉顯示", () => {
+    expect(enabledLabels(twitchUser)).toEqual(["我的", "Twitch 頻道"])
+    expect(disabledLabels(twitchUser)).toEqual(["Discord 伺服器"])
+    expect(dashboardNav(twitchUser).find((i) => i.label === "Discord 伺服器")?.lockedHint).toBe("綁定析域帳號或使用 Discord 登入即可使用")
   })
-  it("沒有可管理的頻道時不顯示「頻道」", () => {
-    expect(dashboardNav(discordUser).map((i) => i.label)).not.toContain("Twitch 頻道")
+  it("Twitch 登入但沒有可管理的頻道時，「頻道」不顯示", () => {
+    expect(dashboardNav({ ...twitchUser, has_channels: false }).map((i) => i.label)).toEqual(["我的", "Discord 伺服器"])
   })
-  it("Discord 與 Twitch 並存時照常顯示「伺服器」", () => {
-    expect(dashboardNav({ ...discordUser, twitch: twitchUser.twitch }).map((i) => i.label)).toEqual(["我的", "Discord 伺服器"])
+  it("析域帳號登入時，沒權限的項目不顯示", () => {
+    expect(dashboardNav(domalyzeUser).map((i) => i.label)).toEqual(["我的", "Discord 伺服器"])
+    expect(dashboardNav({ ...domalyzeUser, discord: null, has_channels: true }).map((i) => i.label)).toEqual(["我的", "Twitch 頻道"])
+  })
+  it("Discord 與 Twitch 並存且有頻道時都能點", () => {
+    expect(enabledLabels({ ...discordUser, twitch: twitchUser.twitch, has_channels: true })).toEqual(["我的", "Discord 伺服器", "Twitch 頻道"])
   })
   it("只有 bot owner 看得到「營運」", () => {
     expect(dashboardNav(discordUser).map((i) => i.label)).not.toContain("營運")
-    const owner = dashboardNav({ ...discordUser, is_bot_owner: true })
-    expect(owner.map((i) => i.label)).toEqual(["我的", "Discord 伺服器", "營運"])
-    expect(owner[2].active("/dashboard/ops/channels/777")).toBe(true)
-    expect(owner[2].active("/dashboard/twitch")).toBe(false)
+    const owner = dashboardNav({ ...discordUser, is_bot_owner: true, has_channels: true })
+    expect(owner.map((i) => i.label)).toEqual(["我的", "Discord 伺服器", "Twitch 頻道", "營運"])
+    expect(owner[3].active("/dashboard/ops/channels/777")).toBe(true)
+    expect(owner[3].active("/dashboard/twitch")).toBe(false)
   })
   it("active 依路徑判斷", () => {
     const [mine, guilds] = dashboardNav(discordUser)
@@ -52,7 +65,7 @@ describe("dashboardNav", () => {
     expect(mine.active("/dashboard/guilds")).toBe(false)
     expect(mine.active("/dashboard/voice-ranking/123")).toBe(true)
     expect(guilds.active("/dashboard/guilds/1")).toBe(true)
-    const channels = dashboardNav(twitchUser)[1]
+    const channels = dashboardNav(twitchUser).find((i) => i.label === "Twitch 頻道")!
     expect(channels.active("/dashboard/twitch/777/commands")).toBe(true)
     expect(channels.active("/dashboard/guilds")).toBe(false)
   })

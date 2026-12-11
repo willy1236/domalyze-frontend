@@ -48,6 +48,18 @@ export function DashboardHeader({ user }: { user: DashboardUser }) {
         <nav className="flex items-center gap-3 sm:gap-6 mr-auto ml-1 sm:ml-6 min-w-0 overflow-x-auto">
           {dashboardNav(user).map((item) => {
             const active = item.active(pathname)
+            if (item.lockedHint) {
+              return (
+                <span
+                  key={item.href}
+                  aria-disabled="true"
+                  title={item.lockedHint}
+                  className="text-xs sm:text-sm whitespace-nowrap text-gray-300 dark:text-gray-600 cursor-not-allowed select-none"
+                >
+                  {item.label}
+                </span>
+              )
+            }
             return (
               <Link
                 key={item.href}
