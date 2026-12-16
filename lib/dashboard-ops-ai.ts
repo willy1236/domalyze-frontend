@@ -1,6 +1,6 @@
 // bot owner 營運入口的 AI 部分：各子分頁的路徑，與伺服器、頻道開關及封鎖成員的 API。
 
-import { DashboardApiError, dashboardFetch } from "./dashboard-api"
+import { DashboardApiError, dashboardFetch, featureNotConfiguredText } from "./dashboard-api"
 
 export const OPS_AI_PATH = "/dashboard/ops/ai"
 export const OPS_AI_USAGE_PATH = `${OPS_AI_PATH}/usage`
@@ -98,5 +98,5 @@ export function aiActionErrorText(error: unknown): string | null {
         return `備註不能超過 ${AI_BLOCK_NOTE_MAX} 字`
     }
   }
-  return "操作失敗，請稍後再試。"
+  return featureNotConfiguredText(error) ?? "操作失敗，請稍後再試。"
 }

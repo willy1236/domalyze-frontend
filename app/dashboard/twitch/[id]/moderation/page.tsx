@@ -8,6 +8,7 @@ import { ModerationSettingsCard, type ModerationSettings } from "@/components/da
 import { Button } from "@/components/ui"
 import { dashboardFetch } from "@/lib/dashboard-api"
 import { useLoad } from "@/lib/use-load"
+import { LoadError } from "@/components/dashboard/load-error"
 
 export default function ChannelModerationPage() {
   const channel = useChannel()
@@ -16,7 +17,7 @@ export default function ChannelModerationPage() {
   const fetcher = useCallback(async (signal: AbortSignal) => {
     return dashboardFetch<{ filters: ModerationFilter[]; settings: ModerationSettings }>(endpoint, {}, { signal })
   }, [endpoint])
-  const { data, failed, loading, reload } = useLoad(fetcher, { onError: handleChannelError })
+  const { data, error, failed, loading, reload } = useLoad(fetcher, { onError: handleChannelError })
   const readOnly = channel.state !== "enabled"
 
   return (
@@ -27,8 +28,10 @@ export default function ChannelModerationPage() {
       )}
       {failed ? (
         <div className="border border-champagne/30 px-4 py-6">
-          <p className="mb-4" role="alert">無法載入聊天室管理設定。</p>
-          <Button type="button" onClick={() => void reload()}>重新載入</Button>
+          <LoadError error={error}>
+            <p className="mb-4" role="alert">無法載入聊天室管理設定。</p>
+            <Button type="button" onClick={() => void reload()}>重新載入</Button>
+          </LoadError>
         </div>
       ) : data ? (
         <div className="space-y-4">

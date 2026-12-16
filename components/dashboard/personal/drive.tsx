@@ -6,6 +6,7 @@ import { type DriveState, failureText, gmailHint, normalizeGmail } from "@/lib/d
 import { type PersonalOverview, isLocked } from "@/lib/dashboard-personal"
 import { useLoad } from "@/lib/use-load"
 import { PersonalSection } from "./personal-section"
+import { LoadError } from "@/components/dashboard/load-error"
 
 const buttonClass =
   "border border-primary/30 dark:border-champagne/30 text-primary dark:text-silver px-3 py-1.5 text-xs tracking-widest uppercase hover:bg-primary hover:text-white dark:hover:bg-champagne dark:hover:text-background-dark transition-colors disabled:opacity-60 disabled:hover:bg-transparent disabled:cursor-not-allowed"
@@ -96,7 +97,7 @@ export function DriveView({
 /** 雲端資料夾共用區塊；可見的 Discord 都不在開放此功能的伺服器時不顯示，沒有析域帳號時唯讀 */
 export function DriveSection({ overview }: { overview: PersonalOverview }) {
   const fetcher = useCallback((signal: AbortSignal) => dashboardFetch<DriveState>("/dashboard/personal/drive", {}, { signal }), [])
-  const { data, failed, setData } = useLoad(fetcher)
+  const { data, error: loadError, failed, setData } = useLoad(fetcher)
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState<string | null>(null)
 
@@ -115,7 +116,9 @@ export function DriveSection({ overview }: { overview: PersonalOverview }) {
   if (failed) {
     return (
       <PersonalSection title="雲端資料夾共用" locked={isLocked(overview)}>
-        <p className={mutedClass}>暫時無法載入，請稍後重新整理頁面再試。</p>
+        <p className={mutedClass}>
+          <LoadError error={loadError}>暫時無法載入，請稍後重新整理頁面再試。</LoadError>
+        </p>
       </PersonalSection>
     )
   }

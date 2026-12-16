@@ -15,6 +15,7 @@ import {
 } from "@/lib/dashboard-dynamic-voice"
 import { HashIcon, WarnIcon } from "./icons"
 import { LOBBY_DRAFT_KEY, LobbyForm, type LobbyFormDraft } from "./lobby-form"
+import { LoadError } from "@/components/dashboard/load-error"
 
 const muted = "text-gray-600 dark:text-gray-400"
 const linkClass =
@@ -112,7 +113,7 @@ function restoreForm(): OpenForm | null {
 /** 動態語音的大廳設定。 */
 export function LobbySection({ guildId }: { guildId: string }) {
   const fetcher = useCallback((signal: AbortSignal) => fetchLobby(guildId, signal), [guildId])
-  const { data, setData, failed, reload: load } = useLoad(fetcher)
+  const { data, setData, error, failed, reload: load } = useLoad(fetcher)
   const [form, setForm] = useState<OpenForm | null>(restoreForm)
   const [formId, setFormId] = useState(0)
   const [removing, setRemoving] = useState(false)
@@ -130,7 +131,7 @@ export function LobbySection({ guildId }: { guildId: string }) {
     if (!window.confirm("確定要移除大廳設定嗎？現有房間不受影響，大廳頻道本身不會被刪除。")) return
     setRemoving(true)
     try {
-      await deleteLobby(guildId, lobbyValues(lobby))
+      await deleteLobby(guildId, lobbyValues(lobby), { alertFeatureNotConfigured: true })
       await load()
     } catch (e) {
       const problem = parseLobbyProblem(e)
@@ -179,11 +180,13 @@ export function LobbySection({ guildId }: { guildId: string }) {
 
       {failed && (
         <p className={`py-8 ${muted}`}>
-          無法載入大廳設定，請稍後
-          <button type="button" className={`underline mx-1 ${linkClass}`} onClick={() => void load()}>
-            重試
-          </button>
-          。
+          <LoadError error={error}>
+            無法載入大廳設定，請稍後
+            <button type="button" className={`underline mx-1 ${linkClass}`} onClick={() => void load()}>
+              重試
+            </button>
+            。
+          </LoadError>
         </p>
       )}
       {data === null && !failed && <p className={`py-8 ${muted}`}>載入中…</p>}

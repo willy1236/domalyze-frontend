@@ -1,4 +1,4 @@
-import { DashboardApiError, dashboardFetch } from "./dashboard-api"
+import { DashboardApiError, dashboardFetch, type DashboardFetchOptions } from "./dashboard-api"
 
 export interface PermissionIssue {
   /** 例如 "Manage Channels" */
@@ -75,8 +75,12 @@ export function saveLobby(guildId: string, values: LobbyValues, original: LobbyV
   return dashboardFetch<LobbyResponse>(base(guildId), { method: "PUT", json: { values, original } })
 }
 
-export function deleteLobby(guildId: string, original: LobbyValues): Promise<void> {
-  return dashboardFetch(base(guildId), { method: "DELETE", json: { original } })
+export function deleteLobby(
+  guildId: string,
+  original: LobbyValues,
+  options?: Pick<DashboardFetchOptions, "alertFeatureNotConfigured">,
+): Promise<void> {
+  return dashboardFetch(base(guildId), { method: "DELETE", json: { original } }, options)
 }
 
 /** 模板去頭尾空白，空字串視為未設定（與後端 normalize_room_template 一致） */

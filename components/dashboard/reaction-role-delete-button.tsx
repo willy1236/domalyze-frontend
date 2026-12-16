@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useId, useRef, useState } from "react"
 import { Button } from "@/components/ui"
-import { DashboardApiError } from "@/lib/dashboard-api"
+import { DashboardApiError, featureNotConfiguredText } from "@/lib/dashboard-api"
 import { useLoad } from "@/lib/use-load"
 import {
   deleteReactionRole,
@@ -12,6 +12,7 @@ import {
   type DeleteMode,
   type ReactionRoleMessage,
 } from "@/lib/dashboard-reaction-roles"
+import { LoadError } from "@/components/dashboard/load-error"
 
 const MODES: { value: DeleteMode; label: string; hint: string }[] = [
   { value: "delete_message", label: "刪除訊息", hint: "Discord 上的訊息會被刪除，按鈕一起消失。" },
@@ -56,6 +57,7 @@ export function ReactionRoleDeleteButton({
   const {
     data: original,
     setData: setOriginal,
+    error: loadError,
     failed: loadFailed,
   } = useLoad(open ? fetcher : null, {
     onError: (e) => {
@@ -97,7 +99,7 @@ export function ReactionRoleDeleteButton({
         setError(`Discord 拒絕了這次操作${problem.text ? `：${problem.text}` : ""}。紀錄沒有移除。`)
       } else if (!(e instanceof DashboardApiError && e.handled)) {
         console.error("delete reaction role failed", e)
-        setError("刪除失敗，請稍後再試。")
+        setError(featureNotConfiguredText(e) ?? "刪除失敗，請稍後再試。")
       }
     } finally {
       setBusy(false)
@@ -156,7 +158,7 @@ export function ReactionRoleDeleteButton({
         )}
         {loadFailed && (
           <p role="alert" className="mt-3 text-sm text-red-700 dark:text-red-300">
-            無法載入這則的目前內容，請關閉後重試。
+            <LoadError error={loadError}>無法載入這則的目前內容，請關閉後重試。</LoadError>
           </p>
         )}
         {changed && (

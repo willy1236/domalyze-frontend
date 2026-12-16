@@ -1,11 +1,12 @@
 "use client"
 
 import { useCallback, useEffect, useState } from "react"
-import { dashboardFetch } from "@/lib/dashboard-api"
+import { DashboardApiError, dashboardFetch, featureNotConfiguredText } from "@/lib/dashboard-api"
 import { type PublicSettings, SECTION_OPTIONS, type SectionKey, publicPath, saveSettings, toggleSection } from "@/lib/dashboard-public"
 import { type PersonalOverview, isLocked } from "@/lib/dashboard-personal"
 import { useLoad } from "@/lib/use-load"
 import { PersonalSection } from "./personal-section"
+import { LoadError } from "@/components/dashboard/load-error"
 
 const mutedClass = "text-sm text-gray-500 dark:text-gray-400"
 const errorClass = "text-sm text-red-700 dark:text-red-300"
@@ -87,7 +88,7 @@ export function PublicSettingsSection({ overview }: { overview: PersonalOverview
       locked ? Promise.resolve<PublicSettings>({ available: false }) : dashboardFetch<PublicSettings>("/dashboard/personal/public", {}, { signal }),
     [locked],
   )
-  const { data, failed, setData } = useLoad(fetcher)
+  const { data, error: loadError, failed, setData } = useLoad(fetcher)
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const [origin, setOrigin] = useState("")
@@ -100,7 +101,9 @@ export function PublicSettingsSection({ overview }: { overview: PersonalOverview
   if (failed) {
     return (
       <PersonalSection title="公開頁">
-        <p className={mutedClass}>暫時無法載入，請稍後重新整理頁面再試。</p>
+        <p className={mutedClass}>
+          <LoadError error={loadError}>暫時無法載入，請稍後重新整理頁面再試。</LoadError>
+        </p>
       </PersonalSection>
     )
   }
@@ -111,8 +114,8 @@ export function PublicSettingsSection({ overview }: { overview: PersonalOverview
     setError(null)
     try {
       setData(await saveSettings(enabled, sections))
-    } catch {
-      setError("操作失敗，原本的設定沒有改變，請稍後再試。")
+    } catch (e) {
+      if (!(e instanceof DashboardApiError && e.handled)) setError(featureNotConfiguredText(e) ?? "操作失敗，原本的設定沒有改變，請稍後再試。")
     } finally {
       setBusy(false)
     }

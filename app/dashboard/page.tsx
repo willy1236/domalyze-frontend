@@ -14,6 +14,7 @@ import { dashboardFetch } from "@/lib/dashboard-api"
 import { type PersonalOverview, guildListRedirect, hasDiscord } from "@/lib/dashboard-personal"
 import { useDashboardUser } from "@/lib/dashboard-user"
 import { useLoad } from "@/lib/use-load"
+import { LoadError } from "@/components/dashboard/load-error"
 
 export default function PersonalPage() {
   const router = useRouter()
@@ -33,7 +34,7 @@ export default function PersonalPage() {
     (signal: AbortSignal) => dashboardFetch<PersonalOverview>("/dashboard/personal/overview", {}, { signal }),
     [],
   )
-  const { data: overview, failed } = useLoad(redirecting ? null : fetcher)
+  const { data: overview, error, failed } = useLoad(redirecting ? null : fetcher)
 
   if (redirecting) return null
 
@@ -42,7 +43,9 @@ export default function PersonalPage() {
       {failed && (
         <>
           <h1 className="text-2xl font-serif">我的</h1>
-          <p className="text-gray-500 dark:text-gray-400">無法載入個人資料，請稍後重新整理頁面再試。</p>
+          <p className="text-gray-500 dark:text-gray-400">
+            <LoadError error={error}>無法載入個人資料，請稍後重新整理頁面再試。</LoadError>
+          </p>
         </>
       )}
       {overview && (

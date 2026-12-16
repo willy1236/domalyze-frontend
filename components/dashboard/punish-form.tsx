@@ -4,7 +4,7 @@ import { useCallback, useEffect, useId, useRef, useState } from "react"
 import { useGuildSections } from "@/components/dashboard/guild-sections"
 import { MemberPicker, type PickedMember } from "@/components/dashboard/member-picker"
 import { Button, Input, Select, Textarea } from "@/components/ui"
-import { DashboardApiError, getDashboardUserId } from "@/lib/dashboard-api"
+import { DashboardApiError, getDashboardUserId, featureNotConfiguredText } from "@/lib/dashboard-api"
 import { useLoad } from "@/lib/use-load"
 import {
   allowedKinds,
@@ -29,6 +29,7 @@ import {
 } from "@/lib/dashboard-warnings"
 import { LabelWithCount } from "./char-count"
 import { WarnIcon } from "./icons"
+import { LoadError } from "@/components/dashboard/load-error"
 
 const muted = "text-gray-600 dark:text-gray-400"
 const errorClass = "mt-1 flex items-start gap-1.5 text-sm text-red-700 dark:text-red-300"
@@ -182,7 +183,7 @@ function PunishDialog({ guildId, kinds, open, onClose, onDone }: PunishDialogPro
   }
 
   const channelsFetcher = useCallback((signal: AbortSignal) => fetchAnnounceChannels(guildId, signal), [guildId])
-  const { data: channels, failed: channelsFailed } = useLoad(open ? channelsFetcher : null, { keepPrevious: true })
+  const { data: channels, error: channelsError, failed: channelsFailed } = useLoad(open ? channelsFetcher : null, { keepPrevious: true })
 
   const patch = (changes: Partial<PunishDraft>) => setDraft((d) => ({ ...d, ...changes }))
 
@@ -216,7 +217,7 @@ function PunishDialog({ guildId, kinds, open, onClose, onDone }: PunishDialogPro
       if (!(err instanceof DashboardApiError && err.handled)) {
         console.error("punish failed", err)
         const api = err instanceof DashboardApiError ? err : null
-        setOutcome({ ok: false, lines: [punishErrorText(api?.code ?? null, api?.body?.fields)] })
+        setOutcome({ ok: false, lines: [featureNotConfiguredText(err) ?? punishErrorText(api?.code ?? null, api?.body?.fields)] })
       }
     } finally {
       setBusy(false)
@@ -376,7 +377,12 @@ function PunishDialog({ guildId, kinds, open, onClose, onDone }: PunishDialogPro
               </option>
             ))}
           </Select>
-          {channelsFailed && <p className={`mt-1 text-xs ${muted}`}>無法載入頻道清單，仍可不公告直接執行。</p>}
+          {channelsFailed && (
+            <p className={`mt-1 text-xs ${muted}`}>
+              <LoadError error={channelsError}>無法載入頻道清單。</LoadError>
+              仍可不公告直接執行。
+            </p>
+          )}
         </div>
 
         {outcome && (

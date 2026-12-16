@@ -29,6 +29,7 @@ import { DisclosureButton } from "./ops-disclosure-button"
 import { OpsForbidden } from "./ops-forbidden"
 import { LogTable } from "./ops-ai-logs"
 import { Pager, usePager } from "./ops-ai-pager"
+import { LoadError } from "@/components/dashboard/load-error"
 
 const muted = "text-gray-600 dark:text-gray-400"
 const danger = "text-red-600 dark:text-red-400"
@@ -143,7 +144,7 @@ function Stats({ guildId, version, compare, groups }: Scope & { groups: AiVersio
   if (failed)
     return (
       <p role="alert" className={`text-xs ${danger}`}>
-        {aiTopicErrorText(error) ?? "無法載入統計。"}
+        <LoadError error={error}>{aiTopicErrorText(error) ?? "無法載入統計。"}</LoadError>
       </p>
     )
   if (data === null) return <p className={muted}>載入中…</p>
@@ -203,7 +204,13 @@ function VersionContent({ version }: { version: string }) {
   const fetcher = useCallback((signal: AbortSignal) => fetchAiVersion(version, signal), [version])
   const { data, error, failed } = useLoad(fetcher)
 
-  if (failed) return <p className={`text-xs ${danger}`}>{aiTopicErrorText(error) ?? "無法載入版本內容。"}</p>
+  if (failed) {
+    return (
+      <p className={`text-xs ${danger}`}>
+        <LoadError error={error}>{aiTopicErrorText(error) ?? "無法載入版本內容。"}</LoadError>
+      </p>
+    )
+  }
   if (data === null) return <p className={`text-xs ${muted}`}>載入中…</p>
   const keys = Object.keys(SNAPSHOT_LABELS).filter((key) => key in data.snapshot)
   return (
@@ -286,7 +293,13 @@ function TopicDetail({ topicId }: { topicId: string }) {
   const fetcher = useCallback((signal: AbortSignal) => fetchAiTopic(topicId, signal), [topicId])
   const { data, error, failed } = useLoad(fetcher)
 
-  if (failed) return <p className={`text-xs ${danger}`}>{aiTopicErrorText(error) ?? "無法載入原始對話。"}</p>
+  if (failed) {
+    return (
+      <p className={`text-xs ${danger}`}>
+        <LoadError error={error}>{aiTopicErrorText(error) ?? "無法載入原始對話。"}</LoadError>
+      </p>
+    )
+  }
   if (data === null) return <p className={`text-xs ${muted}`}>載入中…</p>
   return (
     <div className="space-y-2">
@@ -374,7 +387,7 @@ export function OpsAiTopics() {
       />
       {versions.failed && (
         <p role="alert" className={`text-xs ${danger}`}>
-          無法載入設定版本。
+          <LoadError error={versions.error}>無法載入設定版本。</LoadError>
         </p>
       )}
       <Stats {...scope} groups={groups} />
@@ -399,7 +412,7 @@ export function OpsAiTopics() {
       </label>
       {failed && (
         <p role="alert" className={`text-xs ${danger}`}>
-          {aiTopicErrorText(error) ?? "無法載入話題。"}
+          <LoadError error={error}>{aiTopicErrorText(error) ?? "無法載入話題。"}</LoadError>
         </p>
       )}
       {data === null ? (

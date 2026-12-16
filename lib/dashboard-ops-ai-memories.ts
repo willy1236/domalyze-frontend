@@ -1,6 +1,6 @@
 // bot owner 營運入口 AI 分頁的成員記憶頁：查詢與刪除任一成員的記憶。
 
-import { DashboardApiError, dashboardFetch } from "./dashboard-api"
+import { DashboardApiError, dashboardFetch, featureNotConfiguredText } from "./dashboard-api"
 
 export interface AiMemory {
   id: string
@@ -48,5 +48,5 @@ export function aiMemoryErrorText(error: unknown): string | null {
         return "ID 格式不正確"
     }
   }
-  return "操作失敗，請稍後再試。"
+  return featureNotConfiguredText(error) ?? "操作失敗，請稍後再試。"
 }

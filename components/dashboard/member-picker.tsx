@@ -1,6 +1,7 @@
 "use client"
 
 import { useEffect, useState } from "react"
+import { FEATURE_NOT_CONFIGURED_TEXT, isFeatureNotConfigured } from "@/lib/dashboard-api"
 import { Input } from "@/components/ui"
 import { isUserId, searchMembers, type MemberSearchResult } from "@/lib/dashboard-warnings"
 
@@ -29,6 +30,7 @@ interface MemberPickerProps {
 export function MemberPicker({ guildId, label, onPick, allowId = true, disableBots = false }: MemberPickerProps) {
   const [text, setText] = useState("")
   const [results, setResults] = useState<MemberSearchResult[]>([])
+  const [unconfiguredQuery, setUnconfiguredQuery] = useState<string | null>(null)
   const query = text.trim()
 
   useEffect(() => {
@@ -36,9 +38,19 @@ export function MemberPicker({ guildId, label, onPick, allowId = true, disableBo
     const controller = new AbortController()
     const timer = setTimeout(() => {
       searchMembers(guildId, query, controller.signal)
-        .then(setResults)
+        .then((members) => {
+          if (controller.signal.aborted) return
+          setUnconfiguredQuery(null)
+          setResults(members)
+        })
         .catch((e: unknown) => {
-          if (!controller.signal.aborted) console.error("member search failed", e)
+          if (controller.signal.aborted) return
+          if (isFeatureNotConfigured(e)) {
+            setUnconfiguredQuery(query)
+            setResults([])
+          } else {
+            console.error("member search failed", e)
+          }
         })
     }, 250)
     return () => {
@@ -51,6 +63,7 @@ export function MemberPicker({ guildId, label, onPick, allowId = true, disableBo
     onPick(m)
     setText("")
     setResults([])
+    setUnconfiguredQuery(null)
   }
   const shown = query ? results : []
 
@@ -89,7 +102,11 @@ export function MemberPicker({ guildId, label, onPick, allowId = true, disableBo
               </button>
             </li>
           )}
-          {shown.length === 0 && !(allowId && isUserId(query)) && <li className={`px-3 py-2 text-sm ${muted}`}>找不到成員</li>}
+          {query === unconfiguredQuery ? (
+            <li className={`px-3 py-2 text-sm ${muted}`} role="status">{FEATURE_NOT_CONFIGURED_TEXT}</li>
+          ) : shown.length === 0 && !(allowId && isUserId(query)) && (
+            <li className={`px-3 py-2 text-sm ${muted}`}>找不到成員</li>
+          )}
         </ul>
       )}
     </div>

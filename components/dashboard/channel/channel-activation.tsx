@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react"
 import { Button, LinkButton } from "@/components/ui"
-import { DashboardApiError } from "@/lib/dashboard-api"
+import { DashboardApiError, featureNotConfiguredText } from "@/lib/dashboard-api"
 import {
   type ChannelNotice,
   type ChannelRole,
@@ -48,7 +48,7 @@ export function ChannelActivation({
   const [origin, setOrigin] = useState<string | null>(null)
   const [confirming, setConfirming] = useState(false)
   const [busy, setBusy] = useState(false)
-  const [failed, setFailed] = useState(false)
+  const [failure, setFailure] = useState<string | null>(null)
   const action = role === "owner" ? channelAction(state) : ({ kind: "none" } as const)
 
   // 啟用入口要帶前端的 origin；等 hydration 後才有，之前按鈕沒有連結
@@ -59,7 +59,7 @@ export function ChannelActivation({
 
   async function disable() {
     setBusy(true)
-    setFailed(false)
+    setFailure(null)
     setDisableResult([])
     try {
       setDisableResult(disableNotices(await disableChannel(channelId)))
@@ -67,7 +67,7 @@ export function ChannelActivation({
       await reload()
     } catch (error) {
       // 已被全域處理（導向登入）的錯誤不再提示
-      if (!(error instanceof DashboardApiError && error.handled)) setFailed(true)
+      if (!(error instanceof DashboardApiError && error.handled)) setFailure(featureNotConfiguredText(error) ?? "停用失敗，請稍後再試。")
     } finally {
       setBusy(false)
     }
@@ -108,9 +108,9 @@ export function ChannelActivation({
           {action.label}
         </Button>
       )}
-      {failed && (
+      {failure && (
         <p role="alert" className="text-xs text-red-600 dark:text-red-400">
-          停用失敗，請稍後再試。
+          {failure}
         </p>
       )}
     </div>

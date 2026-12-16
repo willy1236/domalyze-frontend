@@ -2,7 +2,7 @@
 
 import { useEffect, useId, useRef, useState, type ReactNode } from "react"
 import { Button, Input, Select } from "@/components/ui"
-import { DashboardApiError } from "@/lib/dashboard-api"
+import { DashboardApiError, featureNotConfiguredText } from "@/lib/dashboard-api"
 import { registerDraft } from "@/lib/dashboard-draft"
 import { charLength, type FieldError, type MessageContent } from "@/lib/dashboard-message"
 import { UNICODE_EMOJIS } from "@/lib/dashboard-reaction-roles"
@@ -41,6 +41,7 @@ import { ConflictNotice } from "./conflict-notice"
 import { WarnIcon } from "./icons"
 import { MessageEditor } from "./message-editor"
 import { RoleMultiSelect } from "./role-multi-select"
+import { LoadError } from "@/components/dashboard/load-error"
 
 /** 表單上有對應位置顯示錯誤的欄位 */
 const SHOWN_FIELDS = new Set([
@@ -98,8 +99,8 @@ interface Props {
 export function TicketLobbyForm({ guildId, lobby, restored, onClose, onSaved }: Props) {
   const uid = useId()
   const [options, setOptions] = useState<LobbyOptions | null>(null)
-  const [optionsError, setOptionsError] = useState(false)
-  const [loadError, setLoadError] = useState(false)
+  const [optionsError, setOptionsError] = useState<unknown>(null)
+  const [loadError, setLoadError] = useState<unknown>(null)
   const [ready, setReady] = useState(restored !== undefined || lobby === null)
 
   const [lobbyId, setLobbyId] = useState<string | null>(restored ? restored.lobbyId : (lobby?.channel.id ?? null))
@@ -139,7 +140,7 @@ export function TicketLobbyForm({ guildId, lobby, restored, onClose, onSaved }: 
       .catch((e) => {
         if (controller.signal.aborted) return
         console.error("load ticket lobby options failed", e)
-        setOptionsError(true)
+        setOptionsError(e)
       })
     return () => controller.abort()
   }, [guildId])
@@ -173,7 +174,7 @@ export function TicketLobbyForm({ guildId, lobby, restored, onClose, onSaved }: 
       .catch((e) => {
         if (controller.signal.aborted) return
         console.error("load ticket lobby detail failed", e)
-        setLoadError(true)
+        setLoadError(e)
       })
     return () => controller.abort()
     // 只在掛載時載入一次
@@ -262,7 +263,7 @@ export function TicketLobbyForm({ guildId, lobby, restored, onClose, onSaved }: 
       if (!problem) {
         if (!(e instanceof DashboardApiError && e.handled)) {
           console.error("save ticket lobby failed", e)
-          setNotice("儲存失敗，請稍後再試。")
+          setNotice(featureNotConfiguredText(e) ?? "儲存失敗，請稍後再試。")
         }
       } else if (problem.kind === "conflict") {
         setConflict({ latest: problem.latest })
@@ -363,9 +364,17 @@ export function TicketLobbyForm({ guildId, lobby, restored, onClose, onSaved }: 
         {title}
       </h3>
 
-      {optionsError && <p className="text-sm text-red-700 dark:text-red-300">無法載入頻道與身分組選項，請重新整理。</p>}
-      {loadError && <p className="text-sm text-red-700 dark:text-red-300">無法載入這個大廳，請關閉後重試。</p>}
-      {!ready && !loadError && <p className={muted}>載入中…</p>}
+      {optionsError !== null && (
+        <p className="text-sm text-red-700 dark:text-red-300">
+          <LoadError error={optionsError}>無法載入頻道與身分組選項，請重新整理。</LoadError>
+        </p>
+      )}
+      {loadError !== null && (
+        <p className="text-sm text-red-700 dark:text-red-300">
+          <LoadError error={loadError}>無法載入這個大廳，請關閉後重試。</LoadError>
+        </p>
+      )}
+      {!ready && loadError === null && <p className={muted}>載入中…</p>}
 
       {ready && (
         <>

@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from "react"
 import { Button, Input, Select } from "@/components/ui"
-import { DashboardApiError } from "@/lib/dashboard-api"
+import { DashboardApiError, featureNotConfiguredText } from "@/lib/dashboard-api"
 import { consumeDraft, registerDraft } from "@/lib/dashboard-draft"
 import { formatDuration } from "@/lib/dashboard-warnings"
 import {
@@ -94,7 +94,10 @@ export function AutoTimeoutForm({
       setError(null)
     } catch (e) {
       const problem = parseSettingsProblem(e)
-      if (problem) {
+      const unavailable = featureNotConfiguredText(e)
+      if (unavailable) {
+        setError(unavailable)
+      } else if (problem) {
         setConflict({ current: problem.current, mine })
       } else if (e instanceof DashboardApiError && e.code === "invalid_request") {
         setError("設定值不在允許的範圍內，請檢查警告次數與禁言時長。")

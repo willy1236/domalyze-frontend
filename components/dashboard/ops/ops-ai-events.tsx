@@ -6,6 +6,7 @@ import { type AiSafetyEvent, aiEventErrorText, fetchAiEvent, fetchAiEvents } fro
 import { useLoad } from "@/lib/use-load"
 import { OpsForbidden } from "./ops-forbidden"
 import { Pager, usePager } from "./ops-ai-pager"
+import { LoadError } from "@/components/dashboard/load-error"
 
 const muted = "text-gray-600 dark:text-gray-400"
 const danger = "text-red-600 dark:text-red-400"
@@ -19,8 +20,13 @@ function Detail({ eventId }: { eventId: string }) {
   const { data, error, failed } = useLoad(fetcher)
 
   let body
-  if (failed) body = <p className={`text-xs ${danger}`}>{aiEventErrorText(error) ?? "無法載入這筆事件。"}</p>
-  else if (data === null) body = <p className={`text-xs ${muted}`}>載入中…</p>
+  if (failed) {
+    body = (
+      <p className={`text-xs ${danger}`}>
+        <LoadError error={error}>{aiEventErrorText(error) ?? "無法載入這筆事件。"}</LoadError>
+      </p>
+    )
+  } else if (data === null) body = <p className={`text-xs ${muted}`}>載入中…</p>
   else
     body = (
       <div className="space-y-3">
@@ -86,14 +92,20 @@ export function OpsAiEvents() {
   const { data, error, failed } = useLoad(fetcher, { keepPrevious: true })
 
   if (isNotBotOwner(error)) return <OpsForbidden />
-  if (failed && data === null) return <p className={muted}>無法載入可疑事件，請稍後重新整理頁面再試。</p>
+  if (failed && data === null) {
+    return (
+      <p className={muted}>
+        <LoadError error={error}>無法載入可疑事件，請稍後重新整理頁面再試。</LoadError>
+      </p>
+    )
+  }
   if (data === null) return <p className={muted}>載入中…</p>
 
   return (
     <section className="space-y-3">
       {failed && (
         <p role="alert" className={`text-xs ${danger}`}>
-          無法載入這一頁。
+          <LoadError error={error}>無法載入這一頁。</LoadError>
         </p>
       )}
       {data.entries.length === 0 ? (

@@ -22,6 +22,7 @@ import { voiceRankingHref } from "@/lib/dashboard-voice-ranking"
 import { useLoad } from "@/lib/use-load"
 import { DiscordIdentity } from "./discord-identity"
 import { PersonalSection } from "./personal-section"
+import { LoadError } from "@/components/dashboard/load-error"
 
 const mutedClass = "text-sm text-gray-500 dark:text-gray-400"
 const errorClass = "text-sm text-red-700 dark:text-red-300"
@@ -87,8 +88,14 @@ export function RecordRow({ kind, item }: { kind: RecordKind; item: RecordKinds[
 
 function VoiceList({ discordId }: { discordId: string }) {
   const fetcher = useCallback((signal: AbortSignal) => fetchVoice(discordId, signal), [discordId])
-  const { data, failed } = useLoad(fetcher)
-  if (failed) return <p className={errorClass}>語音時數載入失敗。</p>
+  const { data, error, failed } = useLoad(fetcher)
+  if (failed) {
+    return (
+      <p className={errorClass}>
+        <LoadError error={error}>語音時數載入失敗。</LoadError>
+      </p>
+    )
+  }
   if (!data) return <p className={mutedClass}>載入中…</p>
   if (data.items.length === 0) return <p className={mutedClass}>沒有紀錄</p>
   return (
@@ -112,12 +119,19 @@ function VoiceList({ discordId }: { discordId: string }) {
 
 function KindList({ kind, discordId }: { kind: RecordKind; discordId: string }) {
   const fetcher = useCallback((signal: AbortSignal) => fetchRecords(kind, discordId, 0, signal), [kind, discordId])
-  const { data, failed } = useLoad(fetcher)
+  const { data, error, failed } = useLoad(fetcher)
   const [extra, setExtra] = useState<RecordKinds[RecordKind][]>([])
   const [busy, setBusy] = useState(false)
   const [moreFailed, setMoreFailed] = useState(false)
+  const [moreError, setMoreError] = useState<unknown>(null)
 
-  if (failed) return <p className={errorClass}>載入失敗。</p>
+  if (failed) {
+    return (
+      <p className={errorClass}>
+        <LoadError error={error}>載入失敗。</LoadError>
+      </p>
+    )
+  }
   if (!data) return <p className={mutedClass}>載入中…</p>
   const items: RecordKinds[RecordKind][] = [...data.items, ...extra]
   if (items.length === 0) return <p className={mutedClass}>沒有紀錄</p>
@@ -132,7 +146,8 @@ function KindList({ kind, discordId }: { kind: RecordKind; discordId: string }) 
         const seen = new Set([...data!.items, ...prev].map((i) => i.id))
         return [...prev, ...page.items.filter((i) => !seen.has(i.id))]
       })
-    } catch {
+    } catch (e) {
+      setMoreError(e)
       setMoreFailed(true)
     } finally {
       setBusy(false)
@@ -153,7 +168,11 @@ function KindList({ kind, discordId }: { kind: RecordKind; discordId: string }) 
           </Button>
         </div>
       )}
-      {moreFailed && <p className={errorClass}>載入失敗，請再試一次。</p>}
+      {moreFailed && (
+        <p className={errorClass}>
+          <LoadError error={moreError}>載入失敗，請再試一次。</LoadError>
+        </p>
+      )}
     </>
   )
 }

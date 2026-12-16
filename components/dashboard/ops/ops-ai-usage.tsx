@@ -2,7 +2,7 @@
 
 import { type FormEvent, useCallback, useState } from "react"
 import { Button, Input } from "@/components/ui"
-import { DashboardApiError } from "@/lib/dashboard-api"
+import { DashboardApiError, featureNotConfiguredText } from "@/lib/dashboard-api"
 import { isNotBotOwner } from "@/lib/dashboard-ops"
 import {
   type AiGuildUsage,
@@ -17,6 +17,7 @@ import {
 } from "@/lib/dashboard-ops-ai-usage"
 import { useLoad } from "@/lib/use-load"
 import { OpsForbidden } from "./ops-forbidden"
+import { LoadError } from "@/components/dashboard/load-error"
 
 const muted = "text-gray-600 dark:text-gray-400"
 const danger = "text-red-600 dark:text-red-400"
@@ -26,9 +27,15 @@ const cell = "px-4 py-2 text-right"
 /** 展開後的成員列，跟伺服器列共用同一個表格的欄位 */
 function Members({ guildId, day }: { guildId: string; day: string }) {
   const fetcher = useCallback((signal: AbortSignal) => fetchAiUsageMembers(guildId, day, signal), [guildId, day])
-  const { data, failed } = useLoad(fetcher)
+  const { data, error, failed } = useLoad(fetcher)
 
-  const note = failed ? "無法載入成員用量，請稍後再試。" : data === null ? "載入中…" : data.members.length === 0 ? "沒有成員用量" : null
+  const note = failed ? (
+    <LoadError error={error}>無法載入成員用量，請稍後再試。</LoadError>
+  ) : data === null ? (
+    "載入中…"
+  ) : data.members.length === 0 ? (
+    "沒有成員用量"
+  ) : null
   if (note !== null || data === null) {
     return (
       <tr>
@@ -82,12 +89,18 @@ function GuildRows({ guild, day }: { guild: AiGuildUsage; day: string }) {
 }
 
 function ConfigForm() {
-  const { data, failed, setData } = useLoad(fetchAiConfig)
+  const { data, error: loadError, failed, setData } = useLoad(fetchAiConfig)
   const [draft, setDraft] = useState<Record<keyof AiRuntimeConfig, string> | null>(null)
   const [busy, setBusy] = useState(false)
   const [message, setMessage] = useState<{ ok: boolean; text: string } | null>(null)
 
-  if (failed) return <p className={muted}>無法載入設定，請稍後重新整理頁面再試。</p>
+  if (failed) {
+    return (
+      <p className={muted}>
+        <LoadError error={loadError}>無法載入設定，請稍後重新整理頁面再試。</LoadError>
+      </p>
+    )
+  }
   if (data === null) return <p className={muted}>載入中…</p>
 
   const values = draft ?? (Object.fromEntries(CONFIG_FIELDS.map(({ key }) => [key, String(data[key])])) as Record<keyof AiRuntimeConfig, string>)
@@ -107,7 +120,7 @@ function ConfigForm() {
     } catch (err) {
       if (err instanceof DashboardApiError && err.handled) return
       const invalid = err instanceof DashboardApiError && err.code === "invalid_request"
-      setMessage({ ok: false, text: invalid ? "數值不正確，請輸入 1 以上的整數。" : "儲存失敗，請稍後再試。" })
+      setMessage({ ok: false, text: featureNotConfiguredText(err) ?? (invalid ? "數值不正確，請輸入 1 以上的整數。" : "儲存失敗，請稍後再試。") })
     } finally {
       setBusy(false)
     }
@@ -161,7 +174,13 @@ export function OpsAiUsage() {
   const { data, error, failed } = useLoad(fetcher, { keepPrevious: true })
 
   if (isNotBotOwner(error)) return <OpsForbidden />
-  if (failed && data === null) return <p className={muted}>無法載入用量，請稍後重新整理頁面再試。</p>
+  if (failed && data === null) {
+    return (
+      <p className={muted}>
+        <LoadError error={error}>無法載入用量，請稍後重新整理頁面再試。</LoadError>
+      </p>
+    )
+  }
   if (data === null) return <p className={muted}>載入中…</p>
 
   const key = data.key_usage
@@ -183,7 +202,7 @@ export function OpsAiUsage() {
         </div>
         {failed && (
           <p role="alert" className={`text-xs ${danger}`}>
-            無法載入這一天的用量。
+            <LoadError error={error}>無法載入這一天的用量。</LoadError>
           </p>
         )}
         {data.guilds.length === 0 ? (

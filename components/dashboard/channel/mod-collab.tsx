@@ -1,7 +1,7 @@
 "use client"
 
 import { useState } from "react"
-import { DashboardApiError } from "@/lib/dashboard-api"
+import { DashboardApiError, featureNotConfiguredText } from "@/lib/dashboard-api"
 import type { ChannelRole } from "@/lib/dashboard-channel"
 import { setModCollab } from "@/lib/dashboard-channel-settings"
 import { useChannelError, useReloadChannel } from "./channel-access-guard"
@@ -11,18 +11,18 @@ export function ModCollab({ channelId, enabled, role }: { channelId: string; ena
   const reload = useReloadChannel()
   const leaveIfForbidden = useChannelError()
   const [busy, setBusy] = useState(false)
-  const [failed, setFailed] = useState(false)
+  const [failure, setFailure] = useState<string | null>(null)
 
   async function toggle() {
     setBusy(true)
-    setFailed(false)
+    setFailure(null)
     try {
       await setModCollab(channelId, !enabled)
       await reload()
     } catch (error) {
       if (leaveIfForbidden(error)) return
       // 已被全域處理（導向登入）的錯誤不再提示
-      if (!(error instanceof DashboardApiError && error.handled)) setFailed(true)
+      if (!(error instanceof DashboardApiError && error.handled)) setFailure(featureNotConfiguredText(error) ?? "切換失敗，請稍後再試。")
     } finally {
       setBusy(false)
     }
@@ -44,9 +44,9 @@ export function ModCollab({ channelId, enabled, role }: { channelId: string; ena
       <p className="text-sm text-gray-600 dark:text-gray-400">
         開放時，頻道的 mod 能進入這個後台修改指令、計時訊息與事件回應，也能在聊天室用 !add_cmd、!edit_cmd、!remove_cmd。關閉後最遲 60 秒生效。
       </p>
-      {failed && (
+      {failure && (
         <p role="alert" className="text-xs text-red-600 dark:text-red-400">
-          切換失敗，請稍後再試。
+          {failure}
         </p>
       )}
     </section>

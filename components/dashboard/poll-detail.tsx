@@ -21,6 +21,7 @@ import { useLoad } from "@/lib/use-load"
 import { WarnIcon } from "./icons"
 import { PollActions } from "./poll-actions"
 import { PollExportLink } from "./poll-export-link"
+import { LoadError } from "@/components/dashboard/load-error"
 
 const REFRESH_MS = 30_000
 const muted = "text-gray-600 dark:text-gray-400"
@@ -104,11 +105,13 @@ export function PollDetailView({ guildId, pollId }: { guildId: string; pollId: n
       {notFound && <p className={`py-8 ${muted}`}>找不到這個投票。</p>}
       {failed && !notFound && (
         <p className={`py-8 ${muted}`}>
-          無法載入這個投票，請稍後
-          <button type="button" className={`underline mx-1 ${linkClass}`} onClick={() => void reload()}>
-            重試
-          </button>
-          。
+          <LoadError error={error}>
+            無法載入這個投票，請稍後
+            <button type="button" className={`underline mx-1 ${linkClass}`} onClick={() => void reload()}>
+              重試
+            </button>
+            。
+          </LoadError>
         </p>
       )}
       {detail === null && !failed && <p className={`py-8 ${muted}`}>載入中…</p>}

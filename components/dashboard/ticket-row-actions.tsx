@@ -2,7 +2,7 @@
 
 import { useEffect, useId, useRef, useState } from "react"
 import { Button } from "@/components/ui"
-import { DashboardApiError } from "@/lib/dashboard-api"
+import { DashboardApiError, featureNotConfiguredText } from "@/lib/dashboard-api"
 import {
   runTicketAction,
   ticketActionErrorText,
@@ -55,7 +55,7 @@ export function TicketRowActions({
       }
       if (!(err instanceof DashboardApiError && err.handled)) {
         console.error("ticket action failed", err)
-        setError(ticketActionErrorText(code))
+        setError(featureNotConfiguredText(err) ?? ticketActionErrorText(code))
       }
     } finally {
       setBusy(null)

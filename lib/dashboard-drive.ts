@@ -1,6 +1,6 @@
 // 個人區雲端資料夾共用：型別與輸入驗證（規則同後端 starlib/drive_share.py）。
 
-import { DashboardApiError } from "./dashboard-api"
+import { DashboardApiError, featureNotConfiguredText } from "./dashboard-api"
 
 export interface DriveState {
   /** 有析域帳號，可以設定 */
@@ -34,5 +34,5 @@ export function failureText(e: unknown): string | null {
     if (e.code === "not_eligible") return "你目前不在開放此功能的伺服器中。"
     if (e.code === "drive_failed") return "Google 雲端共用失敗，原本的設定沒有改變，請稍後再試。"
   }
-  return "操作失敗，原本的設定沒有改變，請稍後再試。"
+  return featureNotConfiguredText(e) ?? "操作失敗，原本的設定沒有改變，請稍後再試。"
 }

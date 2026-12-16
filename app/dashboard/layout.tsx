@@ -8,12 +8,14 @@ import { LAST_USER_KEY, dashboardFetch, discardDrafts, setDashboardHooks, setDas
 import { createDraftHooks } from "@/lib/dashboard-draft"
 import { forgetNext } from "@/lib/dashboard-login"
 import { DashboardUserContext } from "@/lib/dashboard-user"
+import { LoadError } from "@/components/dashboard/load-error"
 
 export default function DashboardLayout({ children }: { children: React.ReactNode }) {
   const router = useRouter()
   const pathname = usePathname()
   const [user, setUser] = useState<DashboardUser | null>(null)
   const [failed, setFailed] = useState(false)
+  const [error, setError] = useState<unknown>(null)
 
   useEffect(() => {
     const controller = new AbortController()
@@ -41,6 +43,7 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
         if (controller.signal.aborted) return
         console.error("load /dashboard/me failed", e)
         setFailed(true)
+        setError(e)
       })
     return () => controller.abort()
     // 只在掛載時載入一次；pathname 變動不重新驗證
@@ -50,13 +53,15 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
   if (failed) {
     return (
       <div className="min-h-screen flex flex-col items-center justify-center gap-4 px-4 text-center">
-        <p>無法載入後台，請稍後再試。</p>
-        <Button
-          type="button"
-          onClick={() => window.location.reload()}
-        >
-          重新整理
-        </Button>
+        <LoadError error={error}>
+          <p>無法載入後台，請稍後再試。</p>
+          <Button
+            type="button"
+            onClick={() => window.location.reload()}
+          >
+            重新整理
+          </Button>
+        </LoadError>
       </div>
     )
   }

@@ -15,6 +15,7 @@ import {
 } from "@/lib/dashboard-ops-discord"
 import { useLoad } from "@/lib/use-load"
 import { OpsForbidden } from "./ops-forbidden"
+import { LoadError } from "@/components/dashboard/load-error"
 
 const muted = "text-gray-600 dark:text-gray-400"
 const fmt = new Intl.NumberFormat("zh-TW")
@@ -44,7 +45,13 @@ function Members({ a, b, nameA, nameB }: { a: string; b: string; nameA: string; 
   const { data, error, failed } = useLoad(fetcher)
 
   if (isNotBotOwner(error)) return <OpsForbidden />
-  if (failed) return <p className={muted}>{errorText(error)}</p>
+  if (failed) {
+    return (
+      <p className={muted}>
+        <LoadError error={error}>{errorText(error)}</LoadError>
+      </p>
+    )
+  }
   if (data === null) return <p className={muted}>載入中…</p>
   if (data.members.length === 0) return <p className="border border-champagne/30 px-4 py-8 text-center">沒有共通成員</p>
 
@@ -114,7 +121,13 @@ export function OpsCommonMembers() {
   const { data, error, failed } = useLoad(fetcher)
 
   if (isNotBotOwner(error)) return <OpsForbidden />
-  if (failed) return <p className={muted}>無法載入，請稍後重新整理頁面再試。</p>
+  if (failed) {
+    return (
+      <p className={muted}>
+        <LoadError error={error}>無法載入，請稍後重新整理頁面再試。</LoadError>
+      </p>
+    )
+  }
   if (data === null) return <p className={muted}>載入中…</p>
   const live = data.live
   if (live === null) return <p className={muted}>星羽目前離線</p>

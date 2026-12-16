@@ -7,6 +7,7 @@ import { ENFORCEMENT_PAGE_SIZE, fetchOpsEnforcement } from "@/lib/dashboard-enfo
 import { isNotBotOwner } from "@/lib/dashboard-ops"
 import { useLoad } from "@/lib/use-load"
 import { OpsForbidden } from "./ops-forbidden"
+import { LoadError } from "@/components/dashboard/load-error"
 
 /** 某頻道最近 30 天的執法紀錄，營運入口只讀，不提供處置。 */
 export function OpsEnforcementList({ channelId }: { channelId: string }) {
@@ -15,7 +16,13 @@ export function OpsEnforcementList({ channelId }: { channelId: string }) {
   const { data, error, failed } = useLoad(fetcher, { keepPrevious: true })
 
   if (isNotBotOwner(error)) return <OpsForbidden />
-  if (failed) return <p className="text-gray-500 dark:text-gray-400">無法載入執法紀錄，請稍後重新整理頁面再試。</p>
+  if (failed) {
+    return (
+      <p className="text-gray-500 dark:text-gray-400">
+        <LoadError error={error}>無法載入執法紀錄，請稍後重新整理頁面再試。</LoadError>
+      </p>
+    )
+  }
   if (data === null) return <p className="text-gray-500 dark:text-gray-400">載入中…</p>
 
   return (

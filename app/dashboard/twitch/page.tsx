@@ -18,6 +18,7 @@ import { LinkTwitchAccount } from "@/components/dashboard/channel/link-twitch-ac
 import { providerLoginUrl } from "@/lib/dashboard-login"
 import { useDashboardUser } from "@/lib/dashboard-user"
 import { useLoad } from "@/lib/use-load"
+import { LoadError } from "@/components/dashboard/load-error"
 
 function ChannelRow({ channel }: { channel: ChannelInfo }) {
   return (
@@ -68,7 +69,7 @@ export default function ChannelListPage() {
   }, [])
 
   const domalyzeLogin = useDashboardUser()?.login_method === "domalyze"
-  const { data, failed } = useLoad(fetchChannels)
+  const { data, error, failed } = useLoad(fetchChannels)
   const view = data === null ? null : channelListView(data.channels)
 
   return (
@@ -81,7 +82,11 @@ export default function ChannelListPage() {
         </p>
       )}
 
-      {failed && <p className="text-gray-500 dark:text-gray-400">無法載入頻道清單，請稍後重新整理頁面再試。</p>}
+      {failed && (
+        <p className="text-gray-500 dark:text-gray-400">
+          <LoadError error={error}>無法載入頻道清單，請稍後重新整理頁面再試。</LoadError>
+        </p>
+      )}
 
       {view?.kind === "list" && data && (
         <ul className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">

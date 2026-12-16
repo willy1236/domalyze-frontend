@@ -3,7 +3,7 @@
 import { useEffect, useId, useRef, useState } from "react"
 import { useGuildSections } from "@/components/dashboard/guild-sections"
 import { Button } from "@/components/ui"
-import { DashboardApiError } from "@/lib/dashboard-api"
+import { DashboardApiError, featureNotConfiguredText } from "@/lib/dashboard-api"
 import {
   canRemoveRecord,
   kindLabel,
@@ -55,7 +55,7 @@ export function RemoveWarningButton({
     } catch (err) {
       if (!(err instanceof DashboardApiError && err.handled)) {
         console.error("remove warning failed", err)
-        setError(removeErrorText(err instanceof DashboardApiError ? err.code : null))
+        setError(featureNotConfiguredText(err) ?? removeErrorText(err instanceof DashboardApiError ? err.code : null))
       }
     } finally {
       setBusy(false)

@@ -11,6 +11,7 @@ import {
   type SectionInfo,
   type SectionKey,
 } from "@/lib/dashboard-sections"
+import { LoadError } from "@/components/dashboard/load-error"
 
 interface SectionGuardProps {
   section: SectionKey
@@ -47,7 +48,7 @@ export function denyPlan(sections: readonly SectionInfo[], silent: boolean): Den
 export function SectionGuard({ section, silent = false, children }: SectionGuardProps) {
   const { id } = useParams<{ id: string }>()
   const router = useRouter()
-  const { sections, failed, reload } = useGuildSections()
+  const { sections, failed, error, reload } = useGuildSections()
   const state = guardState(sections, failed, section)
   const denied = state === "denied"
   const target = sections !== null ? firstSection(sections) : null
@@ -64,11 +65,13 @@ export function SectionGuard({ section, silent = false, children }: SectionGuard
   if (state === "failed") {
     return (
       <p className="text-gray-600 dark:text-gray-400">
-        無法載入區塊權限，請稍後
-        <button type="button" className="underline mx-1" onClick={reload}>
-          重試
-        </button>
-        。
+        <LoadError error={error}>
+          無法載入區塊權限，請稍後
+          <button type="button" className="underline mx-1" onClick={reload}>
+            重試
+          </button>
+          。
+        </LoadError>
       </p>
     )
   }

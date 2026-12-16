@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from "react"
 import { Button, Input, Select } from "@/components/ui"
-import { DashboardApiError } from "@/lib/dashboard-api"
+import { DashboardApiError, featureNotConfiguredText } from "@/lib/dashboard-api"
 import { registerDraft } from "@/lib/dashboard-draft"
 import {
   MAX_ROOM_NAME,
@@ -21,6 +21,7 @@ import {
 import { LabelWithCount } from "./char-count"
 import { ConflictNotice } from "./conflict-notice"
 import { WarnIcon } from "./icons"
+import { LoadError } from "@/components/dashboard/load-error"
 
 /** 表單暫存的內容：還原時回到同一份原始值與使用者已輸入的內容 */
 export interface LobbyFormDraft {
@@ -65,7 +66,7 @@ export function LobbyForm({ guildId, lobby, restored, onClose, onSaved, onRemove
   )
   const [template, setTemplate] = useState<string>(restored ? restored.template : (lobby?.template ?? ""))
   const [options, setOptions] = useState<LobbyOptions | null>(null)
-  const [optionsError, setOptionsError] = useState(false)
+  const [optionsError, setOptionsError] = useState<unknown>(null)
   const [busy, setBusy] = useState(false)
   const [notice, setNotice] = useState<string | null>(null)
   const [templateError, setTemplateError] = useState<string | null>(null)
@@ -78,7 +79,7 @@ export function LobbyForm({ guildId, lobby, restored, onClose, onSaved, onRemove
       .catch((e) => {
         if (controller.signal.aborted) return
         console.error("load lobby options failed", e)
-        setOptionsError(true)
+        setOptionsError(e)
       })
     return () => controller.abort()
   }, [guildId])
@@ -126,7 +127,7 @@ export function LobbyForm({ guildId, lobby, restored, onClose, onSaved, onRemove
         else setNotice("這個頻道不能當大廳，請重新選擇。")
       } else if (!(e instanceof DashboardApiError && e.handled)) {
         console.error("save lobby failed", e)
-        setNotice("儲存失敗，請稍後再試。")
+        setNotice(featureNotConfiguredText(e) ?? "儲存失敗，請稍後再試。")
       }
     } finally {
       setBusy(false)
@@ -157,7 +158,7 @@ export function LobbyForm({ guildId, lobby, restored, onClose, onSaved, onRemove
         setNotice("大廳設定已在你編輯期間被別人修改，表單已更新成最新內容，請確認後再決定是否移除。")
       } else if (!(e instanceof DashboardApiError && e.handled)) {
         console.error("delete lobby failed", e)
-        setNotice("移除失敗，請稍後再試。")
+        setNotice(featureNotConfiguredText(e) ?? "移除失敗，請稍後再試。")
       }
     } finally {
       setBusy(false)
@@ -174,7 +175,11 @@ export function LobbyForm({ guildId, lobby, restored, onClose, onSaved, onRemove
     >
       <h3 className="font-serif text-lg text-primary dark:text-silver">{base === null ? "設定大廳" : "編輯大廳"}</h3>
 
-      {optionsError && <p className="text-sm text-red-700 dark:text-red-300">無法載入頻道選項，請重新整理。</p>}
+      {optionsError !== null && (
+        <p className="text-sm text-red-700 dark:text-red-300">
+          <LoadError error={optionsError}>無法載入頻道選項，請重新整理。</LoadError>
+        </p>
+      )}
       {lobby?.channel.invalid && base !== null && (
         <Problem>原本的大廳頻道已失效（{lobby.channel.invalid}），請重新選擇頻道，或直接移除設定。</Problem>
       )}

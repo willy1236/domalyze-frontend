@@ -11,6 +11,7 @@ import {
   type ReactionRoleMessage,
 } from "@/lib/dashboard-reaction-roles"
 import { useLoad } from "@/lib/use-load"
+import { LoadError } from "@/components/dashboard/load-error"
 
 const muted = "text-gray-600 dark:text-gray-400"
 const linkClass =
@@ -106,7 +107,7 @@ interface ReactionRoleSectionProps {
 /** 反應身分組一覽：進入頁面時載入並檢查 Discord 現況，另有手動重新整理。 */
 export function ReactionRoleSection({ guildId, headerActions, actions }: ReactionRoleSectionProps) {
   const fetcher = useCallback(async (signal: AbortSignal) => (await fetchReactionRoles(guildId, signal)).messages, [guildId])
-  const { data: messages, failed, loading, reload: load } = useLoad(fetcher)
+  const { data: messages, error, failed, loading, reload: load } = useLoad(fetcher)
   const reload = useCallback(() => void load(), [load])
 
   return (
@@ -123,11 +124,13 @@ export function ReactionRoleSection({ guildId, headerActions, actions }: Reactio
 
       {failed && (
         <p className={`py-8 ${muted}`}>
-          無法載入反應身分組，請稍後
-          <button type="button" className={`underline mx-1 ${linkClass}`} onClick={reload}>
-            重試
-          </button>
-          。
+          <LoadError error={error}>
+            無法載入反應身分組，請稍後
+            <button type="button" className={`underline mx-1 ${linkClass}`} onClick={reload}>
+              重試
+            </button>
+            。
+          </LoadError>
         </p>
       )}
       {messages === null && !failed && <p className={`py-8 ${muted}`}>載入中…</p>}

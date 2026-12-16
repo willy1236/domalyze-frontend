@@ -13,6 +13,7 @@ import {
 } from "@/lib/dashboard-giveaways"
 import { useLoad } from "@/lib/use-load"
 import { WarnIcon } from "./icons"
+import { LoadError } from "@/components/dashboard/load-error"
 
 const muted = "text-gray-600 dark:text-gray-400"
 const linkClass =
@@ -52,7 +53,7 @@ export function GiveawayDetailView({
   actions?: (detail: GiveawayDetail, reload: () => Promise<void>) => ReactNode
 }) {
   const fetcher = useCallback((signal: AbortSignal) => fetchGiveaway(guildId, giveawayId, signal), [guildId, giveawayId])
-  const { data: detail, failed, loading, reload } = useLoad(fetcher)
+  const { data: detail, error, failed, loading, reload } = useLoad(fetcher)
 
   const active = detail?.status === "active"
   const permissionWarning = detail ? missingPermissionsText(detail.missing_permissions) : null
@@ -75,11 +76,13 @@ export function GiveawayDetailView({
 
       {failed && (
         <p className={`py-8 ${muted}`}>
-          無法載入這個抽獎，請稍後
-          <button type="button" className={`underline mx-1 ${linkClass}`} onClick={() => void reload()}>
-            重試
-          </button>
-          。
+          <LoadError error={error}>
+            無法載入這個抽獎，請稍後
+            <button type="button" className={`underline mx-1 ${linkClass}`} onClick={() => void reload()}>
+              重試
+            </button>
+            。
+          </LoadError>
         </p>
       )}
       {detail === null && !failed && <p className={`py-8 ${muted}`}>載入中…</p>}

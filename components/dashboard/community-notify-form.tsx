@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from "react"
 import { Button, Input, Select, Textarea } from "@/components/ui"
-import { DashboardApiError } from "@/lib/dashboard-api"
+import { DashboardApiError, featureNotConfiguredText } from "@/lib/dashboard-api"
 import { charLength, CONTENT_MAX } from "@/lib/dashboard-message"
 import type { ChannelNotifyValues } from "@/lib/dashboard-channel-notifies"
 import {
@@ -32,6 +32,7 @@ import { ConflictNotice } from "./conflict-notice"
 import { WarnIcon } from "./icons"
 import { NotifyPreview } from "./notify-preview"
 import { RoleSelect } from "./role-select"
+import { LoadError } from "@/components/dashboard/load-error"
 
 /** 表單暫存的內容：新增流程停在哪一步、查到的帳號、勾選的種類與已輸入的欄位 */
 export interface CommunityFormDraft {
@@ -117,7 +118,7 @@ export function CommunityNotifyForm({ guildId, items, initial, onClose, onChange
   const activeTypes = editKey ? [typeOf(editKey)] : checked.map(typeOf)
   const hasMessage = activeTypes.length > 0 && activeTypes.every((t) => t.hasMessage)
   const optionsKey = (activeTypes[0] ?? typesOf(platform)[0]).key
-  const { options, error: optionsError } = useNotifyOptions(guildId, optionsKey)
+  const { options, error: optionsLoadError, failed: optionsError } = useNotifyOptions(guildId, optionsKey)
   const { preview, error: previewError } = useNotifyPreview(guildId, optionsKey, roleId, hasMessage && message ? message : null)
 
   const stateRef = useRef<CommunityFormDraft>(initial)
@@ -205,7 +206,7 @@ export function CommunityNotifyForm({ guildId, items, initial, onClose, onChange
       if (problem?.kind === "resolve_failed") setResolveError(RESOLVE_FAILURE_TEXT[problem.reason as ResolveFailure])
       else if (!(e instanceof DashboardApiError && e.handled)) {
         console.error("resolve account failed", e)
-        setResolveError("查詢失敗，請稍後再試。")
+        setResolveError(featureNotConfiguredText(e) ?? "查詢失敗，請稍後再試。")
       }
     } finally {
       setResolving(false)
@@ -243,7 +244,7 @@ export function CommunityNotifyForm({ guildId, items, initial, onClose, onChange
         setNotice(RESOLVE_FAILURE_TEXT[problem.reason as ResolveFailure])
       } else if (!(e instanceof DashboardApiError && e.handled)) {
         console.error("save community notify failed", e)
-        setNotice("儲存失敗，請稍後再試。")
+        setNotice(featureNotConfiguredText(e) ?? "儲存失敗，請稍後再試。")
       }
     } finally {
       setBusy(false)
@@ -271,7 +272,7 @@ export function CommunityNotifyForm({ guildId, items, initial, onClose, onChange
         setNotice("這筆推播已在你編輯期間被別人修改，表單已更新成最新內容，請確認後再決定是否刪除。")
       } else if (!(e instanceof DashboardApiError && e.handled)) {
         console.error("delete community notify failed", e)
-        setNotice("刪除失敗，請稍後再試。")
+        setNotice(featureNotConfiguredText(e) ?? "刪除失敗，請稍後再試。")
       }
     } finally {
       setBusy(false)
@@ -383,7 +384,11 @@ export function CommunityNotifyForm({ guildId, items, initial, onClose, onChange
 
       {account && (
         <>
-          {optionsError && <p className="text-sm text-red-700 dark:text-red-300">無法載入頻道與身分組選項，請重新整理。</p>}
+          {optionsError && (
+            <p className="text-sm text-red-700 dark:text-red-300">
+              <LoadError error={optionsLoadError}>無法載入頻道與身分組選項，請重新整理。</LoadError>
+            </p>
+          )}
 
           <div>
             <label htmlFor="community-channel" className={labelClass}>

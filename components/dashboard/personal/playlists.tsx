@@ -23,6 +23,7 @@ import {
 } from "@/lib/dashboard-playlists"
 import { useLoad } from "@/lib/use-load"
 import { PersonalSection } from "./personal-section"
+import { LoadError } from "@/components/dashboard/load-error"
 
 const mutedClass = "text-sm text-gray-500 dark:text-gray-400"
 const errorClass = "text-sm text-red-700 dark:text-red-300"
@@ -174,7 +175,7 @@ function PlaylistDetail({
   onGone: () => void
 }) {
   const fetcher = useCallback((signal: AbortSignal) => fetchPlaylist(id, signal), [id])
-  const { data: playlist, failed, setData } = useLoad(fetcher)
+  const { data: playlist, error: loadError, failed, setData } = useLoad(fetcher)
   const [selected, setSelected] = useState<Set<number>>(new Set())
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState<string | null>(null)
@@ -215,7 +216,13 @@ function PlaylistDetail({
     }
   }
 
-  if (failed) return <p className={mutedClass}>找不到這份歌單，可能已被刪除。</p>
+  if (failed) {
+    return (
+      <p className={mutedClass}>
+        <LoadError error={loadError}>找不到這份歌單，可能已被刪除。</LoadError>
+      </p>
+    )
+  }
   if (!playlist) return null
 
   const picked = pruneSelection(selected, playlist.songs)
@@ -456,7 +463,7 @@ function CreateForm({ limits, count, onCreated }: { limits: PlaylistList["limits
 
 /** 歌單區塊：與 /playlist 指令共用同一份資料；沒有析域帳號時只能看 */
 export function PlaylistsSection({ overview }: { overview: PersonalOverview }) {
-  const { data, failed, reload } = useLoad(fetchPlaylists)
+  const { data, error: loadError, failed, reload } = useLoad(fetchPlaylists)
   const [picked, setPicked] = useState<number | null>(null)
 
   const selected = data?.playlists.find((p) => p.id === picked) ?? data?.playlists[0] ?? null
@@ -466,7 +473,9 @@ export function PlaylistsSection({ overview }: { overview: PersonalOverview }) {
   return (
     <PersonalSection title="歌單" locked={isLocked(overview)}>
       {failed ? (
-        <p className={mutedClass}>歌單暫時無法載入，請稍後重新整理頁面再試。</p>
+        <p className={mutedClass}>
+          <LoadError error={loadError}>歌單暫時無法載入，請稍後重新整理頁面再試。</LoadError>
+        </p>
       ) : data?.unavailable ? (
         <p className={mutedClass}>暫時無法載入。</p>
       ) : data === null || hidden ? null : (

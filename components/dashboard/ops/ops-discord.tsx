@@ -19,6 +19,7 @@ import {
 import { useLoad } from "@/lib/use-load"
 import { OpsForbidden } from "./ops-forbidden"
 import { TrendChart } from "./trend-chart"
+import { LoadError } from "@/components/dashboard/load-error"
 
 const muted = "text-gray-600 dark:text-gray-400"
 const fmt = new Intl.NumberFormat("zh-TW")
@@ -66,7 +67,13 @@ function Trends() {
   const { data, error, failed } = useLoad(fetcher, { keepPrevious: true })
 
   if (isNotBotOwner(error)) return <OpsForbidden />
-  if (failed) return <p className={muted}>無法載入，請稍後重新整理頁面再試。</p>
+  if (failed) {
+    return (
+      <p className={muted}>
+        <LoadError error={error}>無法載入，請稍後重新整理頁面再試。</LoadError>
+      </p>
+    )
+  }
   if (data === null) return <p className={muted}>載入中…</p>
 
   const live = data.live
@@ -162,13 +169,15 @@ function EventRow({ event }: { event: GuildEvent }) {
 function Events() {
   const [page, setPage] = useState(1)
   const fetcher = useCallback((signal: AbortSignal) => fetchGuildEvents(page, signal), [page])
-  const { data, failed } = useLoad(fetcher, { keepPrevious: true })
+  const { data, error, failed } = useLoad(fetcher, { keepPrevious: true })
 
   return (
     <section className="space-y-3">
       <h2 className="text-lg font-serif">加入離開紀錄</h2>
       {failed ? (
-        <p className={muted}>無法載入紀錄，請稍後重新整理頁面再試。</p>
+        <p className={muted}>
+          <LoadError error={error}>無法載入紀錄，請稍後重新整理頁面再試。</LoadError>
+        </p>
       ) : data === null ? (
         <p className={muted}>載入中…</p>
       ) : data.events.length === 0 ? (

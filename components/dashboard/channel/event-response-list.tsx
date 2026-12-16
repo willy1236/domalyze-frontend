@@ -5,7 +5,7 @@ import { Button, Textarea } from "@/components/ui"
 import { LabelWithCount } from "@/components/dashboard/char-count"
 import { ConflictNotice } from "@/components/dashboard/conflict-notice"
 import { WarnIcon } from "@/components/dashboard/icons"
-import { DashboardApiError } from "@/lib/dashboard-api"
+import { DashboardApiError, featureNotConfiguredText } from "@/lib/dashboard-api"
 import {
   type ConflictValues,
   type EventOperation,
@@ -25,6 +25,7 @@ import {
 import { charLength } from "@/lib/dashboard-message"
 import { useLoad } from "@/lib/use-load"
 import { useChannelError } from "./channel-access-guard"
+import { LoadError } from "@/components/dashboard/load-error"
 
 interface ViewProps {
   response: EventResponse
@@ -166,7 +167,7 @@ function EventRow({ channelId, response, readOnly, onNotEnabled }: RowProps) {
         onNotEnabled()
       } else if (!(e instanceof DashboardApiError && e.handled)) {
         console.error("save event response failed", e)
-        setNotice("儲存失敗，請稍後再試。")
+        setNotice(featureNotConfiguredText(e) ?? "儲存失敗，請稍後再試。")
       }
     } finally {
       setBusy(false)
@@ -250,10 +251,12 @@ export function EventResponseList({ channelId, readOnly, onNotEnabled }: Props) 
       )}
       {error ? (
         <div className="border border-champagne/30 px-4 py-6 text-center">
-          <p className="mb-4 text-gray-500 dark:text-gray-400">無法載入，請稍後再試。</p>
-          <Button type="button" onClick={() => void reload()}>
-            重新載入
-          </Button>
+          <LoadError error={error}>
+            <p className="mb-4 text-gray-500 dark:text-gray-400">無法載入，請稍後再試。</p>
+            <Button type="button" onClick={() => void reload()}>
+              重新載入
+            </Button>
+          </LoadError>
         </div>
       ) : data === null ? (
         <div className="min-h-[10vh]" aria-busy="true" />

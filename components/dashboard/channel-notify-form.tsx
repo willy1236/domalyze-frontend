@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from "react"
 import { Button, Textarea } from "@/components/ui"
-import { DashboardApiError } from "@/lib/dashboard-api"
+import { DashboardApiError, featureNotConfiguredText } from "@/lib/dashboard-api"
 import { charLength, CONTENT_MAX } from "@/lib/dashboard-message"
 import {
   type ChannelNotifyType,
@@ -20,6 +20,7 @@ import { ConflictNotice } from "./conflict-notice"
 import { WarnIcon } from "./icons"
 import { NotifyPreview } from "./notify-preview"
 import { RoleSelect } from "./role-select"
+import { LoadError } from "@/components/dashboard/load-error"
 
 /** 表單暫存的內容：還原時回到同一種類、同一份原始值與使用者已輸入的內容 */
 export interface ChannelFormDraft {
@@ -68,7 +69,7 @@ export function ChannelNotifyForm({ guildId, type, original, restored, onClose, 
   const [notice, setNotice] = useState<string | null>(null)
   const [conflict, setConflict] = useState<{ current: ChannelNotifyValues | null; mine: ChannelNotifyValues } | null>(null)
 
-  const { options, error: optionsError } = useNotifyOptions(guildId, type.key)
+  const { options, error: optionsLoadError, failed: optionsError } = useNotifyOptions(guildId, type.key)
   const { preview, error: previewError } = useNotifyPreview(
     guildId,
     type.key,
@@ -125,7 +126,7 @@ export function ChannelNotifyForm({ guildId, type, original, restored, onClose, 
         setFieldErrors({ [problem.field]: problem.reason })
       } else if (!(e instanceof DashboardApiError && e.handled)) {
         console.error("save channel notify failed", e)
-        setNotice("儲存失敗，請稍後再試。")
+        setNotice(featureNotConfiguredText(e) ?? "儲存失敗，請稍後再試。")
       }
     } finally {
       setBusy(false)
@@ -155,7 +156,7 @@ export function ChannelNotifyForm({ guildId, type, original, restored, onClose, 
         setNotice("這筆通知已在你編輯期間被別人修改，表單已更新成最新內容，請確認後再決定是否刪除。")
       } else if (!(e instanceof DashboardApiError && e.handled)) {
         console.error("delete channel notify failed", e)
-        setNotice("刪除失敗，請稍後再試。")
+        setNotice(featureNotConfiguredText(e) ?? "刪除失敗，請稍後再試。")
       }
     } finally {
       setBusy(false)
@@ -179,7 +180,11 @@ export function ChannelNotifyForm({ guildId, type, original, restored, onClose, 
           這是定時通知，bot 會持續編輯同一則訊息。請讓 bot 的訊息保持在該頻道的最新位置，否則 bot 找不到訊息會重複發送。
         </p>
       )}
-      {optionsError && <p className="text-sm text-red-700 dark:text-red-300">無法載入頻道與身分組選項，請重新整理。</p>}
+      {optionsError && (
+        <p className="text-sm text-red-700 dark:text-red-300">
+          <LoadError error={optionsLoadError}>無法載入頻道與身分組選項，請重新整理。</LoadError>
+        </p>
+      )}
 
       <div>
         <label htmlFor="notify-channel" className={labelClass}>

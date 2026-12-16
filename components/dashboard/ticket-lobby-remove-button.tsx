@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useId, useRef, useState } from "react"
 import { Button } from "@/components/ui"
-import { DashboardApiError } from "@/lib/dashboard-api"
+import { DashboardApiError, featureNotConfiguredText } from "@/lib/dashboard-api"
 import { useLoad } from "@/lib/use-load"
 import {
   fetchLobbyDetail,
@@ -11,6 +11,7 @@ import {
   type LobbyOriginal,
   type TicketLobby,
 } from "@/lib/dashboard-tickets"
+import { LoadError } from "@/components/dashboard/load-error"
 
 /**
  * 每個大廳的「移除」：確認視窗說明後果。移除後大廳訊息的開單按鈕拿掉，訊息與大廳頻道保留，
@@ -51,6 +52,7 @@ export function TicketLobbyRemoveButton({
   const {
     data: original,
     setData: setOriginal,
+    error: loadError,
     failed: loadFailed,
   } = useLoad<LobbyOriginal>(open ? fetcher : null, {
     onError: (e) => {
@@ -104,7 +106,7 @@ export function TicketLobbyRemoveButton({
         setError("Discord 目前無法讀取這個伺服器，大廳沒有移除，請稍後再試。")
       } else if (!(e instanceof DashboardApiError && e.handled)) {
         console.error("remove ticket lobby failed", e)
-        setError("移除失敗，請稍後再試。")
+        setError(featureNotConfiguredText(e) ?? "移除失敗，請稍後再試。")
       }
     } finally {
       setBusy(false)
@@ -141,7 +143,7 @@ export function TicketLobbyRemoveButton({
         </ul>
         {loadFailed && (
           <p role="alert" className="mt-3 text-sm text-red-700 dark:text-red-300">
-            無法載入這個大廳的目前設定，請關閉後重試。
+            <LoadError error={loadError}>無法載入這個大廳的目前設定，請關閉後重試。</LoadError>
           </p>
         )}
         {changed && (

@@ -2,7 +2,7 @@
 
 import { useCallback } from "react"
 import { WarningRecordRow } from "@/components/dashboard/warning-record-row"
-import { DashboardApiError } from "@/lib/dashboard-api"
+import { DashboardApiError, FEATURE_NOT_CONFIGURED_TEXT, isFeatureNotConfigured } from "@/lib/dashboard-api"
 import { fetchMemberRecords, memberErrorText, personLabel } from "@/lib/dashboard-warnings"
 import { useLoad } from "@/lib/use-load"
 
@@ -15,7 +15,9 @@ export function MemberRecords({ guildId, userId, onClose }: { guildId: string; u
     [guildId, userId],
   )
   const { data, error: loadError } = useLoad(fetcher)
-  const error = loadError ? memberErrorText(loadError instanceof DashboardApiError ? loadError.code : null) : null
+  const error = isFeatureNotConfigured(loadError)
+    ? FEATURE_NOT_CONFIGURED_TEXT
+    : loadError ? memberErrorText(loadError instanceof DashboardApiError ? loadError.code : null) : null
 
   return (
     <section aria-label="成員的跨群紀錄" className="mt-4 rounded-md border border-primary/20 dark:border-champagne/25 p-4">

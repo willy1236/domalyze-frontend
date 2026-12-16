@@ -26,12 +26,12 @@ export function fetchNotifyOptions(guildId: string, notifyType: string, signal?:
   return dashboardFetch<NotifyOptions>(`/dashboard/guilds/${encodeURIComponent(guildId)}/options?${query}`, {}, { signal })
 }
 
-/** 表單用：載入選項，失敗時 error 為 true。 */
+/** 表單用：載入選項，失敗時 failed 為 true，error 是原始錯誤。 */
 export function useNotifyOptions(guildId: string, notifyType: string) {
   const fetcher = useCallback(
     (signal: AbortSignal) => fetchNotifyOptions(guildId, notifyType, signal),
     [guildId, notifyType],
   )
-  const { data: options, failed: error } = useLoad(fetcher)
-  return { options, error }
+  const { data: options, error, failed } = useLoad(fetcher)
+  return { options, error, failed }
 }

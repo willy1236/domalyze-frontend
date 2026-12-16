@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState } from "react"
 import { Button } from "@/components/ui"
-import { DashboardApiError } from "@/lib/dashboard-api"
+import { DashboardApiError, featureNotConfiguredText } from "@/lib/dashboard-api"
 import {
   clearRooms,
   fetchRooms,
@@ -13,6 +13,7 @@ import {
 } from "@/lib/dashboard-dynamic-voice-rooms"
 import { useLoad } from "@/lib/use-load"
 import { WarnIcon } from "./icons"
+import { LoadError } from "@/components/dashboard/load-error"
 
 const muted = "text-gray-600 dark:text-gray-400"
 const linkClass =
@@ -146,7 +147,7 @@ function ClearReport({ results, onDismiss }: { results: ClearResult[]; onDismiss
 /** 動態房間清單：進入頁面時載入，另有手動重新整理，不做即時更新；空房可逐筆或一次清除。 */
 export function DynamicRoomSection({ guildId }: { guildId: string }) {
   const fetcher = useCallback(async (signal: AbortSignal) => (await fetchRooms(guildId, signal)).rooms, [guildId])
-  const { data: rooms, failed, loading, reload: load } = useLoad(fetcher)
+  const { data: rooms, error, failed, loading, reload: load } = useLoad(fetcher)
   const [confirming, setConfirming] = useState<DynamicRoom[] | null>(null)
   const [clearing, setClearing] = useState(false)
   const [report, setReport] = useState<ClearResult[] | null>(null)
@@ -164,7 +165,7 @@ export function DynamicRoomSection({ guildId }: { guildId: string }) {
     } catch (e) {
       if (!(e instanceof DashboardApiError && e.handled)) {
         console.error("clear dynamic rooms failed", e)
-        setClearError("清除失敗，請稍後再試。")
+        setClearError(featureNotConfiguredText(e) ?? "清除失敗，請稍後再試。")
       }
     } finally {
       setClearing(false)
@@ -206,11 +207,13 @@ export function DynamicRoomSection({ guildId }: { guildId: string }) {
 
       {failed && (
         <p className={`py-8 ${muted}`}>
-          無法載入動態房間，請稍後
-          <button type="button" className={`underline mx-1 ${linkClass}`} onClick={() => void load()}>
-            重試
-          </button>
-          。
+          <LoadError error={error}>
+            無法載入動態房間，請稍後
+            <button type="button" className={`underline mx-1 ${linkClass}`} onClick={() => void load()}>
+              重試
+            </button>
+            。
+          </LoadError>
         </p>
       )}
       {rooms === null && !failed && <p className={`py-8 ${muted}`}>載入中…</p>}

@@ -3,7 +3,8 @@
 import { useEffect, useState } from "react"
 import Link from "next/link"
 import { Button } from "@/components/ui"
-import { DashboardApiError } from "@/lib/dashboard-api"
+import { DashboardApiError, featureNotConfiguredText } from "@/lib/dashboard-api"
+import { LoadError } from "@/components/dashboard/load-error"
 import { healthStatusLabel, issueText, pausedFeatureNames, type ChannelHealth } from "@/lib/dashboard-channel-health"
 import {
   type BanResult,
@@ -20,8 +21,8 @@ import { BanForm } from "./ban-form"
 type Limiter = <T>(task: () => Promise<T>, signal: AbortSignal) => Promise<T>
 
 /** 已啟用的頻道才補查完整判定；其餘狀態只有 DB 狀態。離開頁面或翻頁時中止，排隊中的不再送出。 */
-function useHealth(channel: OpsChannel, limiter: Limiter): { health: ChannelHealth | null; failed: boolean } {
-  const [loaded, setLoaded] = useState<{ id: string; health: ChannelHealth | null } | null>(null)
+function useHealth(channel: OpsChannel, limiter: Limiter): { health: ChannelHealth | null; failed: boolean; error: unknown } {
+  const [loaded, setLoaded] = useState<{ id: string; health: ChannelHealth | null; error?: unknown } | null>(null)
   const enabled = channel.state === "enabled"
   useEffect(() => {
     if (!enabled) return
@@ -33,13 +34,13 @@ function useHealth(channel: OpsChannel, limiter: Limiter): { health: ChannelHeal
       (error: unknown) => {
         if (controller.signal.aborted) return
         console.error("load ops health failed", error)
-        setLoaded({ id: channel.id, health: null })
+        setLoaded({ id: channel.id, health: null, error })
       },
     )
     return () => controller.abort()
   }, [channel.id, enabled, limiter])
   const done = enabled && loaded?.id === channel.id
-  return { health: done ? loaded.health : null, failed: done && loaded.health === null }
+  return { health: done ? loaded.health : null, failed: done && loaded.health === null, error: done ? loaded.error : null }
 }
 
 function Avatar({ channel }: { channel: OpsChannel }) {
@@ -77,23 +78,23 @@ export function OpsChannelRow({
   /** 停權或解除停權完成，清單要重新載入 */
   onChanged: () => Promise<void>
 }) {
-  const { health, failed: healthFailed } = useHealth(channel, limiter)
+  const { health, failed: healthFailed, error: healthError } = useHealth(channel, limiter)
   const [mode, setMode] = useState<"idle" | "ban" | "unban">("idle")
   const [busy, setBusy] = useState(false)
   const [message, setMessage] = useState<string | null>(null)
-  const [error, setError] = useState(false)
+  const [error, setError] = useState<string | null>(null)
   const banned = channel.state === "banned"
 
   async function unban() {
     setBusy(true)
-    setError(false)
+    setError(null)
     try {
       await unbanChannel(channel.id)
       setMessage("已解除停權，頻道回到已停用，實況主可以自己重新啟用。")
       setMode("idle")
       await onChanged()
     } catch (e) {
-      if (!(e instanceof DashboardApiError && e.handled)) setError(true)
+      if (!(e instanceof DashboardApiError && e.handled)) setError(featureNotConfiguredText(e) ?? "操作失敗，請稍後再試。")
     } finally {
       setBusy(false)
     }
@@ -122,7 +123,11 @@ export function OpsChannelRow({
       {channel.state === "enabled" && !health && !healthFailed && (
         <p className="text-xs text-gray-600 dark:text-gray-400">判定中…</p>
       )}
-      {healthFailed && <p className="text-xs text-gray-600 dark:text-gray-400">暫時查不到權限狀態。</p>}
+      {healthFailed && (
+        <p className="text-xs text-gray-600 dark:text-gray-400">
+          <LoadError error={healthError}>暫時查不到權限狀態。</LoadError>
+        </p>
+      )}
       {health && health.issues.length > 0 && (
         <div className="text-xs space-y-1">
           <ul className="space-y-0.5">
@@ -183,7 +188,7 @@ export function OpsChannelRow({
       )}
       {error && (
         <p role="alert" className="text-xs text-red-600 dark:text-red-400">
-          操作失敗，請稍後再試。
+          {error}
         </p>
       )}
     </li>

@@ -2,7 +2,7 @@
 
 import { useState, type FormEvent } from "react"
 import { Button, Input, Select } from "@/components/ui"
-import { DashboardApiError, dashboardFetch } from "@/lib/dashboard-api"
+import { DashboardApiError, dashboardFetch, featureNotConfiguredText } from "@/lib/dashboard-api"
 import { useChannelError, useReloadChannel } from "./channel-access-guard"
 import { FIRST_STAGE, ModerationStageEditor, stageProblem, type ModerationStage } from "./moderation-stage-editor"
 
@@ -201,7 +201,7 @@ export function ModerationFilterCard({ filter, endpoint, disabled, onReload }: P
         }
         if (error.handled) return
       }
-      setProblem(`無法儲存${title}設定，請稍後再試。`)
+      setProblem(featureNotConfiguredText(error) ?? `無法儲存${title}設定，請稍後再試。`)
     } finally {
       setSaving(false)
     }

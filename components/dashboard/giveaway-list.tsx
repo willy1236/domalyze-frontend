@@ -11,6 +11,7 @@ import {
 } from "@/lib/dashboard-giveaways"
 import { useLoad } from "@/lib/use-load"
 import { WarnIcon } from "./icons"
+import { LoadError } from "@/components/dashboard/load-error"
 
 const muted = "text-gray-600 dark:text-gray-400"
 const linkClass =
@@ -74,7 +75,7 @@ export function GiveawayList({ guildId, onSelect }: { guildId: string; onSelect:
   const [all, setAll] = useState(false)
   const [page, setPage] = useState(1)
   const fetcher = useCallback((signal: AbortSignal) => fetchGiveaways(guildId, { all, page }, signal), [guildId, all, page])
-  const { data, failed, loading, reload } = useLoad(fetcher, { keepPrevious: true })
+  const { data, error, failed, loading, reload } = useLoad(fetcher, { keepPrevious: true })
 
   return (
     <section>
@@ -100,11 +101,13 @@ export function GiveawayList({ guildId, onSelect }: { guildId: string; onSelect:
 
       {failed && (
         <p className={`py-8 ${muted}`}>
-          無法載入抽獎，請稍後
-          <button type="button" className={`underline mx-1 ${linkClass}`} onClick={() => void reload()}>
-            重試
-          </button>
-          。
+          <LoadError error={error}>
+            無法載入抽獎，請稍後
+            <button type="button" className={`underline mx-1 ${linkClass}`} onClick={() => void reload()}>
+              重試
+            </button>
+            。
+          </LoadError>
         </p>
       )}
       {data === null && !failed && <p className={`py-8 ${muted}`}>載入中…</p>}

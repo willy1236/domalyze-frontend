@@ -5,7 +5,7 @@ import { Button, Input, Select, Textarea } from "@/components/ui"
 import { LabelWithCount } from "@/components/dashboard/char-count"
 import { ConflictNotice } from "@/components/dashboard/conflict-notice"
 import { WarnIcon } from "@/components/dashboard/icons"
-import { DashboardApiError } from "@/lib/dashboard-api"
+import { DashboardApiError, featureNotConfiguredText } from "@/lib/dashboard-api"
 import {
   ALIASES_MAX,
   aliasesToInput,
@@ -162,7 +162,7 @@ export function CommandForm({ channelId, original, onClose, onChanged, onNotEnab
         onClose()
       } else if (!(e instanceof DashboardApiError && e.handled)) {
         console.error("save command failed", e)
-        setNotice("儲存失敗，請稍後再試。")
+        setNotice(featureNotConfiguredText(e) ?? "儲存失敗，請稍後再試。")
       }
     } finally {
       setBusy(false)
@@ -195,7 +195,7 @@ export function CommandForm({ channelId, original, onClose, onChanged, onNotEnab
         onClose()
       } else if (!(e instanceof DashboardApiError && e.handled)) {
         console.error("delete command failed", e)
-        setNotice("刪除失敗，請稍後再試。")
+        setNotice(featureNotConfiguredText(e) ?? "刪除失敗，請稍後再試。")
       }
     } finally {
       setBusy(false)

@@ -4,7 +4,7 @@ import { useCallback, useState } from "react"
 import { Button, Select } from "@/components/ui"
 import { ChannelSelect } from "@/components/dashboard/channel-select"
 import { WarnIcon } from "@/components/dashboard/icons"
-import { DashboardApiError } from "@/lib/dashboard-api"
+import { DashboardApiError, featureNotConfiguredText } from "@/lib/dashboard-api"
 import {
   type ForwardGuildOption,
   type ForwardSetting,
@@ -21,6 +21,7 @@ import {
 } from "@/lib/dashboard-channel-forward"
 import { useLoad } from "@/lib/use-load"
 import { useChannelError } from "./channel-access-guard"
+import { LoadError } from "@/components/dashboard/load-error"
 
 interface ViewProps {
   /** 目前儲存的設定 */
@@ -141,7 +142,7 @@ export function ForwardForm({ channelId, setting, onSaved }: Props) {
         setError(forwardProblemMessage(problem))
       } else if (!(e instanceof DashboardApiError && e.handled)) {
         console.error("save forward failed", e)
-        setError("儲存失敗，請稍後再試。")
+        setError(featureNotConfiguredText(e) ?? "儲存失敗，請稍後再試。")
       }
     } finally {
       setBusy(false)
@@ -156,10 +157,12 @@ export function ForwardForm({ channelId, setting, onSaved }: Props) {
   if (loadError) {
     return (
       <div className="border border-champagne/30 px-4 py-6 text-center">
-        <p className="mb-4 text-gray-500 dark:text-gray-400">無法載入伺服器清單，請稍後再試。</p>
-        <Button type="button" onClick={() => void reload()}>
-          重新載入
-        </Button>
+        <LoadError error={loadError}>
+          <p className="mb-4 text-gray-500 dark:text-gray-400">無法載入伺服器清單，請稍後再試。</p>
+          <Button type="button" onClick={() => void reload()}>
+            重新載入
+          </Button>
+        </LoadError>
       </div>
     )
   }
