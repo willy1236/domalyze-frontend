@@ -3,7 +3,7 @@
 import { useState } from "react"
 import { Button, Textarea } from "@/components/ui"
 import { LabelWithCount } from "@/components/dashboard/char-count"
-import { DashboardApiError } from "@/lib/dashboard-api"
+import { DashboardApiError, featureNotConfiguredText } from "@/lib/dashboard-api"
 import { BAN_REASON_MAX, type BanResult, banChannel } from "@/lib/dashboard-ops"
 
 /** 停權：填理由後確認。停權會讓星羽離開頻道，實況主不能自己重新啟用。 */
@@ -18,16 +18,16 @@ export function BanForm({
 }) {
   const [reason, setReason] = useState("")
   const [busy, setBusy] = useState(false)
-  const [failed, setFailed] = useState(false)
+  const [failure, setFailure] = useState<string | null>(null)
   const used = reason.trim().length
 
   async function submit() {
     setBusy(true)
-    setFailed(false)
+    setFailure(null)
     try {
       onDone(await banChannel(channelId, reason))
     } catch (error) {
-      if (!(error instanceof DashboardApiError && error.handled)) setFailed(true)
+      if (!(error instanceof DashboardApiError && error.handled)) setFailure(featureNotConfiguredText(error) ?? "停權失敗，請稍後再試。")
       setBusy(false)
     }
   }
@@ -51,9 +51,9 @@ export function BanForm({
           取消
         </Button>
       </div>
-      {failed && (
+      {failure && (
         <p role="alert" className="text-xs text-red-600 dark:text-red-400">
-          停權失敗，請稍後再試。
+          {failure}
         </p>
       )}
     </div>

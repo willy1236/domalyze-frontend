@@ -2,7 +2,7 @@
 
 import { useCallback, useState, type FormEvent } from "react"
 import { Button } from "@/components/ui"
-import { DashboardApiError, dashboardFetch } from "@/lib/dashboard-api"
+import { DashboardApiError, dashboardFetch, featureNotConfiguredText } from "@/lib/dashboard-api"
 import { useLoad } from "@/lib/use-load"
 import { useChannelError } from "./channel-access-guard"
 import { LoadError } from "@/components/dashboard/load-error"
@@ -63,7 +63,7 @@ export function RegularList({ channelId, readOnly, onNotEnabled }: Props) {
             return
         }
       }
-      setNotice("操作失敗，請稍後再試。")
+      setNotice(featureNotConfiguredText(error) ?? "操作失敗，請稍後再試。")
     } finally {
       setBusy(false)
     }

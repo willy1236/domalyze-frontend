@@ -1,7 +1,7 @@
 "use client"
 
 import { useEffect, useState } from "react"
-import { DashboardApiError, dashboardFetch } from "@/lib/dashboard-api"
+import { DashboardApiError, dashboardFetch, featureNotConfiguredText } from "@/lib/dashboard-api"
 import type { NotifyItem } from "@/lib/dashboard-notifies"
 
 const buttonClass =
@@ -19,7 +19,7 @@ function failureMessage(e: unknown): string | null {
   if (!(e instanceof DashboardApiError)) return "發送失敗，請稍後再試。"
   if (e.handled) return null
   if (e.code === "send_failed") return `發送失敗：${String(e.body?.reason ?? "未知原因")}`
-  return "發送失敗，請稍後再試。"
+  return featureNotConfiguredText(e) ?? "發送失敗，請稍後再試。"
 }
 
 /** 用已存的設定發送一則測試通知；1 分鐘共用冷卻，失敗不計入冷卻。 */

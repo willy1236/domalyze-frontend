@@ -37,7 +37,7 @@ export function fetchPreview(
   return dashboardFetch<PreviewResult>(
     `/dashboard/guilds/${encodeURIComponent(guildId)}/preview`,
     { method: "POST", json: { notify_type: notifyType, values } },
-    { signal, silentFeatureNotConfigured: true },
+    { signal },
   )
 }
 

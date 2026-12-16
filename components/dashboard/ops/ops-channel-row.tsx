@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react"
 import Link from "next/link"
 import { Button } from "@/components/ui"
-import { DashboardApiError } from "@/lib/dashboard-api"
+import { DashboardApiError, featureNotConfiguredText } from "@/lib/dashboard-api"
 import { LoadError } from "@/components/dashboard/load-error"
 import { healthStatusLabel, issueText, pausedFeatureNames, type ChannelHealth } from "@/lib/dashboard-channel-health"
 import {
@@ -82,19 +82,19 @@ export function OpsChannelRow({
   const [mode, setMode] = useState<"idle" | "ban" | "unban">("idle")
   const [busy, setBusy] = useState(false)
   const [message, setMessage] = useState<string | null>(null)
-  const [error, setError] = useState(false)
+  const [error, setError] = useState<string | null>(null)
   const banned = channel.state === "banned"
 
   async function unban() {
     setBusy(true)
-    setError(false)
+    setError(null)
     try {
       await unbanChannel(channel.id)
       setMessage("已解除停權，頻道回到已停用，實況主可以自己重新啟用。")
       setMode("idle")
       await onChanged()
     } catch (e) {
-      if (!(e instanceof DashboardApiError && e.handled)) setError(true)
+      if (!(e instanceof DashboardApiError && e.handled)) setError(featureNotConfiguredText(e) ?? "操作失敗，請稍後再試。")
     } finally {
       setBusy(false)
     }
@@ -184,7 +184,7 @@ export function OpsChannelRow({
       )}
       {error && (
         <p role="alert" className="text-xs text-red-600 dark:text-red-400">
-          操作失敗，請稍後再試。
+          {error}
         </p>
       )}
     </li>

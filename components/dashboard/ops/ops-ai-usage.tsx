@@ -2,7 +2,7 @@
 
 import { type FormEvent, useCallback, useState } from "react"
 import { Button, Input } from "@/components/ui"
-import { DashboardApiError } from "@/lib/dashboard-api"
+import { DashboardApiError, featureNotConfiguredText } from "@/lib/dashboard-api"
 import { isNotBotOwner } from "@/lib/dashboard-ops"
 import {
   type AiGuildUsage,
@@ -108,7 +108,7 @@ function ConfigForm() {
     } catch (err) {
       if (err instanceof DashboardApiError && err.handled) return
       const invalid = err instanceof DashboardApiError && err.code === "invalid_request"
-      setMessage({ ok: false, text: invalid ? "數值不正確，請輸入 1 以上的整數。" : "儲存失敗，請稍後再試。" })
+      setMessage({ ok: false, text: featureNotConfiguredText(err) ?? (invalid ? "數值不正確，請輸入 1 以上的整數。" : "儲存失敗，請稍後再試。") })
     } finally {
       setBusy(false)
     }

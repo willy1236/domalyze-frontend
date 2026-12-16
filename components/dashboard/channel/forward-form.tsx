@@ -4,7 +4,7 @@ import { useCallback, useState } from "react"
 import { Button, Select } from "@/components/ui"
 import { ChannelSelect } from "@/components/dashboard/channel-select"
 import { WarnIcon } from "@/components/dashboard/icons"
-import { DashboardApiError } from "@/lib/dashboard-api"
+import { DashboardApiError, featureNotConfiguredText } from "@/lib/dashboard-api"
 import {
   type ForwardGuildOption,
   type ForwardSetting,
@@ -142,7 +142,7 @@ export function ForwardForm({ channelId, setting, onSaved }: Props) {
         setError(forwardProblemMessage(problem))
       } else if (!(e instanceof DashboardApiError && e.handled)) {
         console.error("save forward failed", e)
-        setError("儲存失敗，請稍後再試。")
+        setError(featureNotConfiguredText(e) ?? "儲存失敗，請稍後再試。")
       }
     } finally {
       setBusy(false)

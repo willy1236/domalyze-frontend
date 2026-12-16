@@ -72,7 +72,7 @@ function VoiceTimeSetting({
   const save = async (mine: SettingValues, original: SettingValues) => {
     setBusy(true)
     try {
-      onSaved(await saveSettings(guildId, mine, original))
+      onSaved(await saveSettings(guildId, mine, original, { alertFeatureNotConfigured: true }))
       setConflict(null)
     } catch (e) {
       const problem = parseSettingsProblem(e)

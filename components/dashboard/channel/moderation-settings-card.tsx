@@ -2,7 +2,7 @@
 
 import { useState, type FormEvent } from "react"
 import { Button, Input } from "@/components/ui"
-import { DashboardApiError, dashboardFetch } from "@/lib/dashboard-api"
+import { DashboardApiError, dashboardFetch, featureNotConfiguredText } from "@/lib/dashboard-api"
 import { useChannelError, useReloadChannel } from "./channel-access-guard"
 import { ModerationStageEditor, stageProblem, type ModerationStage } from "./moderation-stage-editor"
 
@@ -101,7 +101,7 @@ export function ModerationSettingsCard({ settings, endpoint, disabled, onReload 
         }
         if (error.handled) return
       }
-      setProblem("無法儲存處罰設定，請稍後再試。")
+      setProblem(featureNotConfiguredText(error) ?? "無法儲存處罰設定，請稍後再試。")
     } finally {
       setSaving(false)
     }

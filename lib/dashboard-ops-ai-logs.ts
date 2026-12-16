@@ -1,6 +1,6 @@
 // bot owner 營運入口 AI 分頁的對話紀錄頁：最近 30 天的 AI 對話，與刪除 bot 的回覆。
 
-import { DashboardApiError, dashboardFetch } from "./dashboard-api"
+import { DashboardApiError, dashboardFetch, featureNotConfiguredText } from "./dashboard-api"
 import { queryString } from "./query-string"
 
 export type AiFailureKind =
@@ -129,5 +129,5 @@ export function aiLogErrorText(error: unknown): string | null {
         return "ID 格式不正確"
     }
   }
-  return "操作失敗，請稍後再試。"
+  return featureNotConfiguredText(error) ?? "操作失敗，請稍後再試。"
 }

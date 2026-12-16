@@ -2,7 +2,7 @@
 
 import { useEffect, useId, useRef, useState, type ReactNode } from "react"
 import { Button, Input, Select } from "@/components/ui"
-import { DashboardApiError } from "@/lib/dashboard-api"
+import { DashboardApiError, featureNotConfiguredText } from "@/lib/dashboard-api"
 import { registerDraft } from "@/lib/dashboard-draft"
 import { charLength, type FieldError, type MessageContent } from "@/lib/dashboard-message"
 import { UNICODE_EMOJIS } from "@/lib/dashboard-reaction-roles"
@@ -263,7 +263,7 @@ export function TicketLobbyForm({ guildId, lobby, restored, onClose, onSaved }: 
       if (!problem) {
         if (!(e instanceof DashboardApiError && e.handled)) {
           console.error("save ticket lobby failed", e)
-          setNotice("儲存失敗，請稍後再試。")
+          setNotice(featureNotConfiguredText(e) ?? "儲存失敗，請稍後再試。")
         }
       } else if (problem.kind === "conflict") {
         setConflict({ latest: problem.latest })

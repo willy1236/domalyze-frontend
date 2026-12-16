@@ -4,7 +4,7 @@ import { useCallback, useEffect, useId, useRef, useState } from "react"
 import { useGuildSections } from "@/components/dashboard/guild-sections"
 import { MemberPicker, type PickedMember } from "@/components/dashboard/member-picker"
 import { Button, Input, Select, Textarea } from "@/components/ui"
-import { DashboardApiError, getDashboardUserId } from "@/lib/dashboard-api"
+import { DashboardApiError, getDashboardUserId, featureNotConfiguredText } from "@/lib/dashboard-api"
 import { useLoad } from "@/lib/use-load"
 import {
   allowedKinds,
@@ -217,7 +217,7 @@ function PunishDialog({ guildId, kinds, open, onClose, onDone }: PunishDialogPro
       if (!(err instanceof DashboardApiError && err.handled)) {
         console.error("punish failed", err)
         const api = err instanceof DashboardApiError ? err : null
-        setOutcome({ ok: false, lines: [punishErrorText(api?.code ?? null, api?.body?.fields)] })
+        setOutcome({ ok: false, lines: [featureNotConfiguredText(err) ?? punishErrorText(api?.code ?? null, api?.body?.fields)] })
       }
     } finally {
       setBusy(false)

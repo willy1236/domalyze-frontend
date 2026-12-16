@@ -5,7 +5,7 @@ import { useRouter } from "next/navigation"
 import { useCallback, useMemo, useRef, useState, type ReactNode } from "react"
 import { Button, Input, Select } from "@/components/ui"
 import { buttonClass } from "@/components/ui/button-styles"
-import { DashboardApiError } from "@/lib/dashboard-api"
+import { DashboardApiError, featureNotConfiguredText } from "@/lib/dashboard-api"
 import { charLength, type FieldError } from "@/lib/dashboard-message"
 import {
   OPTIONS_MAX,
@@ -120,7 +120,7 @@ export function PollForm({ guildId }: { guildId: string }) {
         setNotice(problem.text)
       } else if (!(e instanceof DashboardApiError && e.handled)) {
         console.error("create poll failed", e)
-        setNotice("發起失敗，請稍後再試。")
+        setNotice(featureNotConfiguredText(e) ?? "發起失敗，請稍後再試。")
       }
     }
     setBusy(false)

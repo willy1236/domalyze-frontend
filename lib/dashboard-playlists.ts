@@ -1,6 +1,6 @@
 // 個人區歌單的資料型別、API 呼叫與純函式。
 
-import { DashboardApiError, dashboardFetch } from "./dashboard-api"
+import { DashboardApiError, dashboardFetch, featureNotConfiguredText } from "./dashboard-api"
 
 export interface PlaylistSong {
   id: number
@@ -86,7 +86,7 @@ export function failureText(err: unknown): string | null {
     if (err.code === "domalyze_required") return "連結析域帳號後才能修改歌單。"
     if (err.code === "invalid_request") return "送出的內容不正確，請重新整理後再試。"
   }
-  return "操作失敗，請稍後再試。"
+  return featureNotConfiguredText(err) ?? "操作失敗，請稍後再試。"
 }
 
 /** 同 /playlist show 的歌曲長度：mm:ss 或 h:mm:ss；未知為 --:-- */

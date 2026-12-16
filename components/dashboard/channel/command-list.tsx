@@ -2,7 +2,7 @@
 
 import { useCallback, useState } from "react"
 import { Button } from "@/components/ui"
-import { DashboardApiError } from "@/lib/dashboard-api"
+import { DashboardApiError, featureNotConfiguredText } from "@/lib/dashboard-api"
 import {
   type ChannelCommand,
   commandSummary,
@@ -103,7 +103,7 @@ export function CommandList({ channelId, readOnly, onNotEnabled }: Props) {
       else if (problem?.kind === "conflict") setNotice("這個指令剛被別人修改，已重新載入，請確認後再操作。")
       else if (!(e instanceof DashboardApiError && e.handled)) {
         console.error("toggle command failed", e)
-        setNotice("操作失敗，請稍後再試。")
+        setNotice(featureNotConfiguredText(e) ?? "操作失敗，請稍後再試。")
       }
     } finally {
       setBusy(false)

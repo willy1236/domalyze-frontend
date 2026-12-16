@@ -1,4 +1,4 @@
-import { DashboardApiError, dashboardFetch } from "./dashboard-api"
+import { DashboardApiError, dashboardFetch, type DashboardFetchOptions } from "./dashboard-api"
 
 /** 排行榜上的成員，形狀同抽獎參加者；已離開的成員 `left` 為 true，名稱與頭像為 null */
 export interface LeaderboardMember {
@@ -50,8 +50,13 @@ export function fetchSettings(guildId: string, signal?: AbortSignal): Promise<Se
 }
 
 /** 儲存設定，回傳存檔後的完整資料（含最新排行榜）。original 是打開表單時看到的值，欄位要涵蓋 values。 */
-export function saveSettings(guildId: string, values: SettingValues, original: SettingValues): Promise<SettingsResponse> {
-  return dashboardFetch<SettingsResponse>(base(guildId), { method: "PUT", json: { values, original } })
+export function saveSettings(
+  guildId: string,
+  values: SettingValues,
+  original: SettingValues,
+  options?: Pick<DashboardFetchOptions, "alertFeatureNotConfigured">,
+): Promise<SettingsResponse> {
+  return dashboardFetch<SettingsResponse>(base(guildId), { method: "PUT", json: { values, original } }, options)
 }
 
 /** 語音時數表單的欄位 */

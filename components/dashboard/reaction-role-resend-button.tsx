@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useId, useRef, useState } from "react"
 import { Button, Select } from "@/components/ui"
-import { DashboardApiError } from "@/lib/dashboard-api"
+import { DashboardApiError, featureNotConfiguredText } from "@/lib/dashboard-api"
 import { useLoad } from "@/lib/use-load"
 import { emptyMessage, validateMessage, type FieldError, type MessageContent } from "@/lib/dashboard-message"
 import {
@@ -120,7 +120,7 @@ export function ReactionRoleResendButton({
       if (!problem) {
         if (!(e instanceof DashboardApiError && e.handled)) {
           console.error("resend reaction role failed", e)
-          setError("重新發送失敗，請稍後再試。")
+          setError(featureNotConfiguredText(e) ?? "重新發送失敗，請稍後再試。")
         }
       } else if (problem.kind === "invalid") {
         const forContent = problem.fields.filter((f) => f.path !== "channel_id" && f.path !== "message")

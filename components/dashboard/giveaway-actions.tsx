@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from "react"
 import { Button } from "@/components/ui"
-import { DashboardApiError } from "@/lib/dashboard-api"
+import { DashboardApiError, featureNotConfiguredText } from "@/lib/dashboard-api"
 import {
   actionErrorText,
   actionResultText,
@@ -141,7 +141,7 @@ export function GiveawayActions({
     } catch (e) {
       if (!(e instanceof DashboardApiError && e.handled)) {
         console.error("giveaway action failed", e)
-        setMessage({ text: actionErrorText(e instanceof DashboardApiError ? e.code : null), error: true })
+        setMessage({ text: featureNotConfiguredText(e) ?? actionErrorText(e instanceof DashboardApiError ? e.code : null), error: true })
       }
     } finally {
       setBusy(false)

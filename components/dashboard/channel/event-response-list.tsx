@@ -5,7 +5,7 @@ import { Button, Textarea } from "@/components/ui"
 import { LabelWithCount } from "@/components/dashboard/char-count"
 import { ConflictNotice } from "@/components/dashboard/conflict-notice"
 import { WarnIcon } from "@/components/dashboard/icons"
-import { DashboardApiError } from "@/lib/dashboard-api"
+import { DashboardApiError, featureNotConfiguredText } from "@/lib/dashboard-api"
 import {
   type ConflictValues,
   type EventOperation,
@@ -167,7 +167,7 @@ function EventRow({ channelId, response, readOnly, onNotEnabled }: RowProps) {
         onNotEnabled()
       } else if (!(e instanceof DashboardApiError && e.handled)) {
         console.error("save event response failed", e)
-        setNotice("儲存失敗，請稍後再試。")
+        setNotice(featureNotConfiguredText(e) ?? "儲存失敗，請稍後再試。")
       }
     } finally {
       setBusy(false)

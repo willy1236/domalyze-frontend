@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useId, useRef, useState } from "react"
 import { Button } from "@/components/ui"
-import { DashboardApiError } from "@/lib/dashboard-api"
+import { DashboardApiError, featureNotConfiguredText } from "@/lib/dashboard-api"
 import { useLoad } from "@/lib/use-load"
 import {
   fetchLobbyDetail,
@@ -106,7 +106,7 @@ export function TicketLobbyRemoveButton({
         setError("Discord 目前無法讀取這個伺服器，大廳沒有移除，請稍後再試。")
       } else if (!(e instanceof DashboardApiError && e.handled)) {
         console.error("remove ticket lobby failed", e)
-        setError("移除失敗，請稍後再試。")
+        setError(featureNotConfiguredText(e) ?? "移除失敗，請稍後再試。")
       }
     } finally {
       setBusy(false)

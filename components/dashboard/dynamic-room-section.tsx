@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState } from "react"
 import { Button } from "@/components/ui"
-import { DashboardApiError } from "@/lib/dashboard-api"
+import { DashboardApiError, featureNotConfiguredText } from "@/lib/dashboard-api"
 import {
   clearRooms,
   fetchRooms,
@@ -165,7 +165,7 @@ export function DynamicRoomSection({ guildId }: { guildId: string }) {
     } catch (e) {
       if (!(e instanceof DashboardApiError && e.handled)) {
         console.error("clear dynamic rooms failed", e)
-        setClearError("清除失敗，請稍後再試。")
+        setClearError(featureNotConfiguredText(e) ?? "清除失敗，請稍後再試。")
       }
     } finally {
       setClearing(false)

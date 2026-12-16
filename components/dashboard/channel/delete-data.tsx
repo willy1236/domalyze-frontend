@@ -2,7 +2,7 @@
 
 import { useState } from "react"
 import { Button, Input } from "@/components/ui"
-import { DashboardApiError } from "@/lib/dashboard-api"
+import { DashboardApiError, featureNotConfiguredText } from "@/lib/dashboard-api"
 import { confirmMatches, deleteChannelData, deleteNotices } from "@/lib/dashboard-channel-settings"
 import { useChannelError, useReloadChannel } from "./channel-access-guard"
 
@@ -12,13 +12,13 @@ export function DeleteData({ channelId, login }: { channelId: string; login: str
   const leaveIfUnlinked = useChannelError()
   const [input, setInput] = useState("")
   const [busy, setBusy] = useState(false)
-  const [failed, setFailed] = useState(false)
+  const [failure, setFailure] = useState<string | null>(null)
   const [notices, setNotices] = useState<string[]>([])
   const matches = confirmMatches(input, login)
 
   async function remove() {
     setBusy(true)
-    setFailed(false)
+    setFailure(null)
     setNotices([])
     try {
       const result = await deleteChannelData(channelId, input)
@@ -28,7 +28,7 @@ export function DeleteData({ channelId, login }: { channelId: string; login: str
     } catch (error) {
       if (leaveIfUnlinked(error)) return
       // 已被全域處理（導向登入）的錯誤不再提示
-      if (!(error instanceof DashboardApiError && error.handled)) setFailed(true)
+      if (!(error instanceof DashboardApiError && error.handled)) setFailure(featureNotConfiguredText(error) ?? "刪除失敗，請稍後再試。")
     } finally {
       setBusy(false)
     }
@@ -68,9 +68,9 @@ export function DeleteData({ channelId, login }: { channelId: string; login: str
           刪除所有資料
         </Button>
       </form>
-      {failed && (
+      {failure && (
         <p role="alert" className="text-xs text-red-600 dark:text-red-400">
-          刪除失敗，請稍後再試。
+          {failure}
         </p>
       )}
     </section>

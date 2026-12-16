@@ -2,7 +2,7 @@
 
 import { useCallback, useState } from "react"
 import { Button } from "@/components/ui"
-import { DashboardApiError } from "@/lib/dashboard-api"
+import { DashboardApiError, featureNotConfiguredText } from "@/lib/dashboard-api"
 import {
   ENFORCEMENT_PAGE_SIZE,
   type EnforcementEntry,
@@ -68,7 +68,7 @@ export function EnforcementList({ channelId, readOnly, onNotEnabled }: Props) {
             return
         }
       }
-      setNotice("操作失敗，請稍後再試。")
+      setNotice(featureNotConfiguredText(error) ?? "操作失敗，請稍後再試。")
     } finally {
       setBusy(false)
     }

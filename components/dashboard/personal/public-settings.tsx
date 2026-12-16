@@ -1,7 +1,7 @@
 "use client"
 
 import { useCallback, useEffect, useState } from "react"
-import { DashboardApiError, dashboardFetch } from "@/lib/dashboard-api"
+import { DashboardApiError, dashboardFetch, featureNotConfiguredText } from "@/lib/dashboard-api"
 import { type PublicSettings, SECTION_OPTIONS, type SectionKey, publicPath, saveSettings, toggleSection } from "@/lib/dashboard-public"
 import { type PersonalOverview, isLocked } from "@/lib/dashboard-personal"
 import { useLoad } from "@/lib/use-load"
@@ -113,7 +113,7 @@ export function PublicSettingsSection({ overview }: { overview: PersonalOverview
     try {
       setData(await saveSettings(enabled, sections))
     } catch (e) {
-      if (!(e instanceof DashboardApiError && e.handled)) setError("操作失敗，原本的設定沒有改變，請稍後再試。")
+      if (!(e instanceof DashboardApiError && e.handled)) setError(featureNotConfiguredText(e) ?? "操作失敗，原本的設定沒有改變，請稍後再試。")
     } finally {
       setBusy(false)
     }

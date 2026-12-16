@@ -1,4 +1,4 @@
-import { DashboardApiError, dashboardFetch } from "./dashboard-api"
+import { DashboardApiError, dashboardFetch, featureNotConfiguredText } from "./dashboard-api"
 
 export interface PollActionResult {
   status: "ok" | "already_ended" | "already_deleted"
@@ -25,7 +25,7 @@ export function pollActionErrorText(error: unknown): string {
     if (error.code === "not_poll_manager") return "只有發起人能結算或刪除這個投票。"
     if (error.status === 404) return "找不到這個投票。"
   }
-  return "操作失敗，請稍後再試。"
+  return featureNotConfiguredText(error) ?? "操作失敗，請稍後再試。"
 }
 
 /** 操作成功後的提示；訊息沒有更新或刪除時附上原因 */

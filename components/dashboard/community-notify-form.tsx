@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from "react"
 import { Button, Input, Select, Textarea } from "@/components/ui"
-import { DashboardApiError } from "@/lib/dashboard-api"
+import { DashboardApiError, featureNotConfiguredText } from "@/lib/dashboard-api"
 import { charLength, CONTENT_MAX } from "@/lib/dashboard-message"
 import type { ChannelNotifyValues } from "@/lib/dashboard-channel-notifies"
 import {
@@ -206,7 +206,7 @@ export function CommunityNotifyForm({ guildId, items, initial, onClose, onChange
       if (problem?.kind === "resolve_failed") setResolveError(RESOLVE_FAILURE_TEXT[problem.reason as ResolveFailure])
       else if (!(e instanceof DashboardApiError && e.handled)) {
         console.error("resolve account failed", e)
-        setResolveError("查詢失敗，請稍後再試。")
+        setResolveError(featureNotConfiguredText(e) ?? "查詢失敗，請稍後再試。")
       }
     } finally {
       setResolving(false)
@@ -244,7 +244,7 @@ export function CommunityNotifyForm({ guildId, items, initial, onClose, onChange
         setNotice(RESOLVE_FAILURE_TEXT[problem.reason as ResolveFailure])
       } else if (!(e instanceof DashboardApiError && e.handled)) {
         console.error("save community notify failed", e)
-        setNotice("儲存失敗，請稍後再試。")
+        setNotice(featureNotConfiguredText(e) ?? "儲存失敗，請稍後再試。")
       }
     } finally {
       setBusy(false)
@@ -272,7 +272,7 @@ export function CommunityNotifyForm({ guildId, items, initial, onClose, onChange
         setNotice("這筆推播已在你編輯期間被別人修改，表單已更新成最新內容，請確認後再決定是否刪除。")
       } else if (!(e instanceof DashboardApiError && e.handled)) {
         console.error("delete community notify failed", e)
-        setNotice("刪除失敗，請稍後再試。")
+        setNotice(featureNotConfiguredText(e) ?? "刪除失敗，請稍後再試。")
       }
     } finally {
       setBusy(false)

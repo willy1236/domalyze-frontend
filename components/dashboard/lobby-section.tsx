@@ -131,7 +131,7 @@ export function LobbySection({ guildId }: { guildId: string }) {
     if (!window.confirm("確定要移除大廳設定嗎？現有房間不受影響，大廳頻道本身不會被刪除。")) return
     setRemoving(true)
     try {
-      await deleteLobby(guildId, lobbyValues(lobby))
+      await deleteLobby(guildId, lobbyValues(lobby), { alertFeatureNotConfigured: true })
       await load()
     } catch (e) {
       const problem = parseLobbyProblem(e)

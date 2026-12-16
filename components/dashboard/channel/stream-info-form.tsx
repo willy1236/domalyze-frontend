@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState, type FormEvent } from "react"
 import { Button, Input, LinkButton } from "@/components/ui"
-import { DashboardApiError, dashboardFetch } from "@/lib/dashboard-api"
+import { DashboardApiError, dashboardFetch, featureNotConfiguredText } from "@/lib/dashboard-api"
 import { LoadError } from "@/components/dashboard/load-error"
 import { enableUrl, type ChannelRole } from "@/lib/dashboard-channel"
 import { useLoad } from "@/lib/use-load"
@@ -112,7 +112,7 @@ export function StreamInfoForm({ channelId, role, readOnly }: { channelId: strin
           return
         }
       }
-      setNotice("儲存失敗，請稍後再試。")
+      setNotice(featureNotConfiguredText(caught) ?? "儲存失敗，請稍後再試。")
     } finally {
       setBusy(false)
     }

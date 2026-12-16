@@ -37,8 +37,8 @@ export interface DashboardFetchOptions {
   silentSessionExpired?: boolean
   /** 收到 session_expired 視同成功（登出用）：不提示、不導向，回傳 undefined */
   sessionExpiredIsOk?: boolean
-  /** 背景 POST 由呼叫端處理功能未設定的錯誤 */
-  silentFeatureNotConfigured?: boolean
+  /** 操作沒有原處錯誤區時，由 client 提示功能未設定 */
+  alertFeatureNotConfigured?: boolean
   /** 成功時的回應解析方式；預設 JSON，"blob" 用於檔案下載 */
   as?: "json" | "blob"
 }
@@ -72,6 +72,10 @@ export const FEATURE_NOT_CONFIGURED_TEXT = "此功能未設定，目前無法使
 
 export function isFeatureNotConfigured(error: unknown): boolean {
   return error instanceof DashboardApiError && error.code === FEATURE_NOT_CONFIGURED
+}
+
+export function featureNotConfiguredText(error: unknown): string | null {
+  return isFeatureNotConfigured(error) ? FEATURE_NOT_CONFIGURED_TEXT : null
 }
 
 let hooks: DashboardHooks = {}
@@ -224,7 +228,7 @@ export async function dashboardFetch<T = unknown>(
       window.alert("服務暫時無法使用，請稍後再試。")
       throw new DashboardApiError(res.status, code, data, true)
     case FEATURE_NOT_CONFIGURED: {
-      const alertUser = !options.silentFeatureNotConfigured && (rest.method ?? "GET").toUpperCase() !== "GET"
+      const alertUser = options.alertFeatureNotConfigured === true
       if (alertUser) window.alert(FEATURE_NOT_CONFIGURED_TEXT)
       throw new DashboardApiError(res.status, code, data, alertUser)
     }

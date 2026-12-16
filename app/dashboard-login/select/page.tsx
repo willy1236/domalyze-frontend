@@ -1,7 +1,7 @@
 "use client"
 
 import { useCallback, useState } from "react"
-import { DashboardApiError, dashboardFetch } from "@/lib/dashboard-api"
+import { DashboardApiError, dashboardFetch, featureNotConfiguredText } from "@/lib/dashboard-api"
 import { forgetNext, loginPageUrl, sanitizeNext, selectErrorAction } from "@/lib/dashboard-login"
 import { useLoad } from "@/lib/use-load"
 import { LoginNoticeBox, LoginShell } from "../login-shell"
@@ -72,7 +72,7 @@ export default function DashboardLoginSelectPage() {
         setError("這個 Discord 已不在可選的清單中，請重新選擇。")
         void reload()
       } else if (!(e instanceof DashboardApiError && e.handled)) {
-        setError("登入失敗，請稍後再試。")
+        setError(featureNotConfiguredText(e) ?? "登入失敗，請稍後再試。")
       }
     }
   }

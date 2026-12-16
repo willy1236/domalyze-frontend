@@ -2,7 +2,7 @@
 
 import { useEffect, useId, useMemo, useRef, useState, type ReactNode } from "react"
 import { Button, Input, Select } from "@/components/ui"
-import { DashboardApiError, FEATURE_NOT_CONFIGURED_TEXT, isFeatureNotConfigured } from "@/lib/dashboard-api"
+import { DashboardApiError, FEATURE_NOT_CONFIGURED_TEXT, isFeatureNotConfigured, featureNotConfiguredText } from "@/lib/dashboard-api"
 import { registerDraft } from "@/lib/dashboard-draft"
 import { useLoad } from "@/lib/use-load"
 import { charLength, emptyMessage, moveItem, readBackReasonText, type FieldError, type MessageContent } from "@/lib/dashboard-message"
@@ -505,7 +505,7 @@ export function ReactionRoleForm({ guildId, message, restored, onClose, onSaved,
       if (!problem) {
         if (!(e instanceof DashboardApiError && e.handled)) {
           console.error("save reaction role failed", e)
-          setNotice("儲存失敗，請稍後再試。")
+          setNotice(featureNotConfiguredText(e) ?? "儲存失敗，請稍後再試。")
         }
       } else if (problem.kind === "conflict") {
         setConflict({ latest: problem.latest })

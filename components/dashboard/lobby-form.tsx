@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from "react"
 import { Button, Input, Select } from "@/components/ui"
-import { DashboardApiError } from "@/lib/dashboard-api"
+import { DashboardApiError, featureNotConfiguredText } from "@/lib/dashboard-api"
 import { registerDraft } from "@/lib/dashboard-draft"
 import {
   MAX_ROOM_NAME,
@@ -127,7 +127,7 @@ export function LobbyForm({ guildId, lobby, restored, onClose, onSaved, onRemove
         else setNotice("這個頻道不能當大廳，請重新選擇。")
       } else if (!(e instanceof DashboardApiError && e.handled)) {
         console.error("save lobby failed", e)
-        setNotice("儲存失敗，請稍後再試。")
+        setNotice(featureNotConfiguredText(e) ?? "儲存失敗，請稍後再試。")
       }
     } finally {
       setBusy(false)
@@ -158,7 +158,7 @@ export function LobbyForm({ guildId, lobby, restored, onClose, onSaved, onRemove
         setNotice("大廳設定已在你編輯期間被別人修改，表單已更新成最新內容，請確認後再決定是否移除。")
       } else if (!(e instanceof DashboardApiError && e.handled)) {
         console.error("delete lobby failed", e)
-        setNotice("移除失敗，請稍後再試。")
+        setNotice(featureNotConfiguredText(e) ?? "移除失敗，請稍後再試。")
       }
     } finally {
       setBusy(false)

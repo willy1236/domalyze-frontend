@@ -1,7 +1,7 @@
 "use client"
 
 import { useCallback, useState } from "react"
-import { DashboardApiError, dashboardFetch } from "@/lib/dashboard-api"
+import { DashboardApiError, dashboardFetch, featureNotConfiguredText } from "@/lib/dashboard-api"
 import { type PersonalOverview, isLocked } from "@/lib/dashboard-personal"
 import { useLoad } from "@/lib/use-load"
 import { PersonalSection } from "./personal-section"
@@ -147,7 +147,7 @@ function failureMessage(e: unknown): string | null {
     if (e.handled) return null
     if (e.code === "netbird_unavailable") return "NetBird 暫時連不上，請稍後再試。"
   }
-  return "產生失敗，請稍後再試。"
+  return featureNotConfiguredText(e) ?? "產生失敗，請稍後再試。"
 }
 
 /** NetBird 區塊：節點資訊與按下才產生的安裝指令；沒有析域帳號時唯讀 */
