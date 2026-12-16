@@ -174,12 +174,11 @@ export function linkTwitchNote(loginMethod: "discord" | "domalyze" | "twitch" | 
 }
 
 /** 頻道清單頁網址 `?notice=` 帶的代碼 */
-export type ChannelListNotice = "channel_unlinked" | "mod_removed" | "feature_not_configured"
+export type ChannelListNotice = "channel_unlinked" | "mod_removed"
 
 export const CHANNEL_LIST_NOTICES: Record<ChannelListNotice, string> = {
   channel_unlinked: "剛才的頻道已不在這個析域帳號的連結裡，已回到頻道清單。",
   mod_removed: "你已不能管理剛才的頻道：可能已不是這個頻道的 mod，或實況主關閉了 mod 協作。已回到頻道清單。",
-  feature_not_configured: FEATURE_NOT_CONFIGURED_TEXT,
 }
 
 export const CHANNEL_UNLINKED_URL = `${CHANNEL_LIST_PATH}?notice=channel_unlinked`

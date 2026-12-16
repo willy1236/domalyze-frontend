@@ -43,7 +43,9 @@ export default function PersonalPage() {
       {failed && (
         <>
           <h1 className="text-2xl font-serif">我的</h1>
-          <p className="text-gray-500 dark:text-gray-400"><LoadError error={error}>無法載入個人資料，請稍後重新整理頁面再試。</LoadError></p>
+          <p className="text-gray-500 dark:text-gray-400">
+            <LoadError error={error}>無法載入個人資料，請稍後重新整理頁面再試。</LoadError>
+          </p>
         </>
       )}
       {overview && (

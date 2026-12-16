@@ -175,7 +175,11 @@ export function LobbyForm({ guildId, lobby, restored, onClose, onSaved, onRemove
     >
       <h3 className="font-serif text-lg text-primary dark:text-silver">{base === null ? "設定大廳" : "編輯大廳"}</h3>
 
-      {optionsError !== null && <p className="text-sm text-red-700 dark:text-red-300"><LoadError error={optionsError}>無法載入頻道選項，請重新整理。</LoadError></p>}
+      {optionsError !== null && (
+        <p className="text-sm text-red-700 dark:text-red-300">
+          <LoadError error={optionsError}>無法載入頻道選項，請重新整理。</LoadError>
+        </p>
+      )}
       {lobby?.channel.invalid && base !== null && (
         <Problem>原本的大廳頻道已失效（{lobby.channel.invalid}），請重新選擇頻道，或直接移除設定。</Problem>
       )}

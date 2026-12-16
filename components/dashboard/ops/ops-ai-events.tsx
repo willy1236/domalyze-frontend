@@ -20,8 +20,13 @@ function Detail({ eventId }: { eventId: string }) {
   const { data, error, failed } = useLoad(fetcher)
 
   let body
-  if (failed) body = <p className={`text-xs ${danger}`}><LoadError error={error}>{aiEventErrorText(error) ?? "無法載入這筆事件。"}</LoadError></p>
-  else if (data === null) body = <p className={`text-xs ${muted}`}>載入中…</p>
+  if (failed) {
+    body = (
+      <p className={`text-xs ${danger}`}>
+        <LoadError error={error}>{aiEventErrorText(error) ?? "無法載入這筆事件。"}</LoadError>
+      </p>
+    )
+  } else if (data === null) body = <p className={`text-xs ${muted}`}>載入中…</p>
   else
     body = (
       <div className="space-y-3">
@@ -87,7 +92,13 @@ export function OpsAiEvents() {
   const { data, error, failed } = useLoad(fetcher, { keepPrevious: true })
 
   if (isNotBotOwner(error)) return <OpsForbidden />
-  if (failed && data === null) return <p className={muted}><LoadError error={error}>無法載入可疑事件，請稍後重新整理頁面再試。</LoadError></p>
+  if (failed && data === null) {
+    return (
+      <p className={muted}>
+        <LoadError error={error}>無法載入可疑事件，請稍後重新整理頁面再試。</LoadError>
+      </p>
+    )
+  }
   if (data === null) return <p className={muted}>載入中…</p>
 
   return (

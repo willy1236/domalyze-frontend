@@ -204,7 +204,13 @@ function VersionContent({ version }: { version: string }) {
   const fetcher = useCallback((signal: AbortSignal) => fetchAiVersion(version, signal), [version])
   const { data, error, failed } = useLoad(fetcher)
 
-  if (failed) return <p className={`text-xs ${danger}`}><LoadError error={error}>{aiTopicErrorText(error) ?? "無法載入版本內容。"}</LoadError></p>
+  if (failed) {
+    return (
+      <p className={`text-xs ${danger}`}>
+        <LoadError error={error}>{aiTopicErrorText(error) ?? "無法載入版本內容。"}</LoadError>
+      </p>
+    )
+  }
   if (data === null) return <p className={`text-xs ${muted}`}>載入中…</p>
   const keys = Object.keys(SNAPSHOT_LABELS).filter((key) => key in data.snapshot)
   return (
@@ -287,7 +293,13 @@ function TopicDetail({ topicId }: { topicId: string }) {
   const fetcher = useCallback((signal: AbortSignal) => fetchAiTopic(topicId, signal), [topicId])
   const { data, error, failed } = useLoad(fetcher)
 
-  if (failed) return <p className={`text-xs ${danger}`}><LoadError error={error}>{aiTopicErrorText(error) ?? "無法載入原始對話。"}</LoadError></p>
+  if (failed) {
+    return (
+      <p className={`text-xs ${danger}`}>
+        <LoadError error={error}>{aiTopicErrorText(error) ?? "無法載入原始對話。"}</LoadError>
+      </p>
+    )
+  }
   if (data === null) return <p className={`text-xs ${muted}`}>載入中…</p>
   return (
     <div className="space-y-2">

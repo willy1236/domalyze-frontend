@@ -101,7 +101,9 @@ export function PublicSettingsSection({ overview }: { overview: PersonalOverview
   if (failed) {
     return (
       <PersonalSection title="公開頁">
-        <p className={mutedClass}><LoadError error={loadError}>暫時無法載入，請稍後重新整理頁面再試。</LoadError></p>
+        <p className={mutedClass}>
+          <LoadError error={loadError}>暫時無法載入，請稍後重新整理頁面再試。</LoadError>
+        </p>
       </PersonalSection>
     )
   }

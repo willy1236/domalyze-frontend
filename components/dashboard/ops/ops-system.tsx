@@ -132,13 +132,16 @@ export function OpsSystem() {
           <h2 className="text-lg font-serif">運行狀態</h2>
           {data && (
             <p className={`text-xs ${muted}`}>
-              <LoadError error={error}>{failed ? "更新失敗，顯示的是上次的結果・" : ""}</LoadError>{" "}
+              <LoadError error={error}>{failed ? "更新失敗，顯示的是上次的結果・" : ""}</LoadError>
+              {" "}
               {new Date(data.at).toLocaleTimeString("zh-TW", { hour12: false })} 更新
             </p>
           )}
         </div>
         {data === null ? (
-          <p className={muted}><LoadError error={error}>{failed ? "無法取得，稍後會自動重試。" : "載入中…"}</LoadError></p>
+          <p className={muted}>
+            <LoadError error={error}>{failed ? "無法取得，稍後會自動重試。" : "載入中…"}</LoadError>
+          </p>
         ) : (
           <SystemCards status={data.status} at={data.at} />
         )}
@@ -146,10 +149,16 @@ export function OpsSystem() {
       <section className="space-y-3">
         <div className="flex flex-wrap items-baseline justify-between gap-3">
           <h2 className="text-lg font-serif">排程任務</h2>
-          {jobs.data && jobs.failed && <p className={`text-xs ${muted}`}><LoadError error={jobs.error}>更新失敗，顯示的是上次的結果</LoadError></p>}
+          {jobs.data && jobs.failed && (
+            <p className={`text-xs ${muted}`}>
+              <LoadError error={jobs.error}>更新失敗，顯示的是上次的結果</LoadError>
+            </p>
+          )}
         </div>
         {jobs.data === null ? (
-          <p className={muted}><LoadError error={jobs.error}>{jobs.failed ? "無法取得，稍後會自動重試。" : "載入中…"}</LoadError></p>
+          <p className={muted}>
+            <LoadError error={jobs.error}>{jobs.failed ? "無法取得，稍後會自動重試。" : "載入中…"}</LoadError>
+          </p>
         ) : (
           <JobList jobs={jobs.data} />
         )}

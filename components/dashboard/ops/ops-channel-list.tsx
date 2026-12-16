@@ -63,7 +63,13 @@ export function OpsChannelList() {
   const [limiter] = useState(() => createLimiter(HEALTH_CONCURRENCY))
 
   if (isNotBotOwner(error)) return <OpsForbidden />
-  if (failed) return <p className="text-gray-500 dark:text-gray-400"><LoadError error={error}>無法載入頻道清單，請稍後重新整理頁面再試。</LoadError></p>
+  if (failed) {
+    return (
+      <p className="text-gray-500 dark:text-gray-400">
+        <LoadError error={error}>無法載入頻道清單，請稍後重新整理頁面再試。</LoadError>
+      </p>
+    )
+  }
   if (data === null) return <p className="text-gray-500 dark:text-gray-400">載入中…</p>
 
   const pages = totalPages(data.total, data.page_size)

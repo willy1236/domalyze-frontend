@@ -80,7 +80,11 @@ export default function DashboardLoginSelectPage() {
   return (
     <LoginShell title="選擇 Discord 帳號">
       {error && <LoginNoticeBox>{error}</LoginNoticeBox>}
-      {failed && !error && <LoginNoticeBox><LoadError error={loadError}>無法載入帳號清單，請稍後重新整理頁面再試。</LoadError></LoginNoticeBox>}
+      {failed && !error && (
+        <LoginNoticeBox>
+          <LoadError error={loadError}>無法載入帳號清單，請稍後重新整理頁面再試。</LoadError>
+        </LoginNoticeBox>
+      )}
       {data && (
         <ul className="flex flex-col gap-3">
           {data.candidates.map((c) => (

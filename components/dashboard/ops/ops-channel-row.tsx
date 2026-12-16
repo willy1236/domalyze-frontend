@@ -123,7 +123,11 @@ export function OpsChannelRow({
       {channel.state === "enabled" && !health && !healthFailed && (
         <p className="text-xs text-gray-600 dark:text-gray-400">判定中…</p>
       )}
-      {healthFailed && <p className="text-xs text-gray-600 dark:text-gray-400"><LoadError error={healthError}>暫時查不到權限狀態。</LoadError></p>}
+      {healthFailed && (
+        <p className="text-xs text-gray-600 dark:text-gray-400">
+          <LoadError error={healthError}>暫時查不到權限狀態。</LoadError>
+        </p>
+      )}
       {health && health.issues.length > 0 && (
         <div className="text-xs space-y-1">
           <ul className="space-y-0.5">

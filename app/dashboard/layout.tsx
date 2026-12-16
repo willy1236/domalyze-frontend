@@ -53,13 +53,15 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
   if (failed) {
     return (
       <div className="min-h-screen flex flex-col items-center justify-center gap-4 px-4 text-center">
-        <LoadError error={error}><p>無法載入後台，請稍後再試。</p>
-        <Button
-          type="button"
-          onClick={() => window.location.reload()}
-        >
-          重新整理
-        </Button></LoadError>
+        <LoadError error={error}>
+          <p>無法載入後台，請稍後再試。</p>
+          <Button
+            type="button"
+            onClick={() => window.location.reload()}
+          >
+            重新整理
+          </Button>
+        </LoadError>
       </div>
     )
   }

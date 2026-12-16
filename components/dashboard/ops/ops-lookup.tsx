@@ -287,7 +287,13 @@ function Results({ id, channelId }: { id: string; channelId: string | null }) {
   if (isNotBotOwner(error)) return <OpsForbidden />
   if (error instanceof DashboardApiError && error.code === "bot_unavailable") return <p className={muted}>星羽目前離線</p>
   if (error instanceof DashboardApiError && error.code === "invalid_id") return <p role="alert">ID 格式錯誤，請輸入數字 ID</p>
-  if (failed) return <p className={muted}><LoadError error={error}>查詢失敗，請稍後再試。</LoadError></p>
+  if (failed) {
+    return (
+      <p className={muted}>
+        <LoadError error={error}>查詢失敗，請稍後再試。</LoadError>
+      </p>
+    )
+  }
   if (data === null) return <p className={muted}>查詢中…</p>
 
   if (data.matches.length === 0) {

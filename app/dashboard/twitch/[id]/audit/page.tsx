@@ -18,7 +18,9 @@ export default function ChannelAuditPage() {
     <section className="space-y-4">
       <h2 className="text-2xl font-serif mb-2">修改紀錄</h2>
       {failed ? (
-        <p className="text-gray-500 dark:text-gray-400"><LoadError error={error}>無法載入修改紀錄，請稍後重新整理頁面再試。</LoadError></p>
+        <p className="text-gray-500 dark:text-gray-400">
+          <LoadError error={error}>無法載入修改紀錄，請稍後重新整理頁面再試。</LoadError>
+        </p>
       ) : data === null ? (
         <div className="min-h-[10vh]" aria-busy="true" />
       ) : (

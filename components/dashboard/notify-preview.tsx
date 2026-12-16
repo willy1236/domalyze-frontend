@@ -39,12 +39,20 @@ interface Props {
 /** 範例訊息的大致外觀：文字、身分組提及與 embed。T-06、T-07 共用。 */
 export function NotifyPreview({ preview, error }: Props) {
   if (!preview) {
-    return <p className="text-sm text-gray-600 dark:text-gray-400"><LoadError error={error}>{error ? "無法載入預覽。" : "預覽載入中…"}</LoadError></p>
+    return (
+      <p className="text-sm text-gray-600 dark:text-gray-400">
+        <LoadError error={error}>{error ? "無法載入預覽。" : "預覽載入中…"}</LoadError>
+      </p>
+    )
   }
   const role = { id: preview.mention_role_id, name: preview.mention_role_name }
   return (
     <div aria-label="預覽" className="rounded-md border border-gray-300 dark:border-gray-600 p-3">
-      {error != null && <p className="mb-2 text-xs text-red-700 dark:text-red-300"><LoadError error={error}>預覽更新失敗，顯示的是上一次的結果。</LoadError></p>}
+      {error != null && (
+        <p className="mb-2 text-xs text-red-700 dark:text-red-300">
+          <LoadError error={error}>預覽更新失敗，顯示的是上一次的結果。</LoadError>
+        </p>
+      )}
       {preview.content && (
         <p className="whitespace-pre-wrap break-words text-sm">
           {renderMentions(preview.content, role.id, role.name)}

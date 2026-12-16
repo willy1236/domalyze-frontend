@@ -200,7 +200,11 @@ export function ReactionRoleResendButton({
           </div>
         ) : (
           <>
-            {loadFailed && <Problem><LoadError error={loadError}>無法載入這則的內容與頻道選項，請關閉後重試。</LoadError></Problem>}
+            {loadFailed && (
+              <Problem>
+                <LoadError error={loadError}>無法載入這則的內容與頻道選項，請關閉後重試。</LoadError>
+              </Problem>
+            )}
             {!detail && !loadFailed && <p className={`mt-3 text-sm ${muted}`}>載入中…</p>}
             {detail && (
               <div className="mt-3 space-y-4">

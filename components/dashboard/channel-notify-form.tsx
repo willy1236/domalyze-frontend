@@ -180,7 +180,11 @@ export function ChannelNotifyForm({ guildId, type, original, restored, onClose, 
           這是定時通知，bot 會持續編輯同一則訊息。請讓 bot 的訊息保持在該頻道的最新位置，否則 bot 找不到訊息會重複發送。
         </p>
       )}
-      {optionsError && <p className="text-sm text-red-700 dark:text-red-300"><LoadError error={optionsLoadError}>無法載入頻道與身分組選項，請重新整理。</LoadError></p>}
+      {optionsError && (
+        <p className="text-sm text-red-700 dark:text-red-300">
+          <LoadError error={optionsLoadError}>無法載入頻道與身分組選項，請重新整理。</LoadError>
+        </p>
+      )}
 
       <div>
         <label htmlFor="notify-channel" className={labelClass}>

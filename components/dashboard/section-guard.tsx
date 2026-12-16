@@ -65,11 +65,13 @@ export function SectionGuard({ section, silent = false, children }: SectionGuard
   if (state === "failed") {
     return (
       <p className="text-gray-600 dark:text-gray-400">
-        <LoadError error={error}>無法載入區塊權限，請稍後
-        <button type="button" className="underline mx-1" onClick={reload}>
-          重試
-        </button>
-        。</LoadError>
+        <LoadError error={error}>
+          無法載入區塊權限，請稍後
+          <button type="button" className="underline mx-1" onClick={reload}>
+            重試
+          </button>
+          。
+        </LoadError>
       </p>
     )
   }

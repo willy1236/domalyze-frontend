@@ -174,7 +174,9 @@ export function NetbirdSection({ overview }: { overview: PersonalOverview }) {
   return (
     <PersonalSection title="NetBird" locked={isLocked(overview)}>
       {failed ? (
-        <p className={mutedClass}><LoadError error={loadError}>NetBird 暫時連不上，請稍後重新整理頁面再試。</LoadError></p>
+        <p className={mutedClass}>
+          <LoadError error={loadError}>NetBird 暫時連不上，請稍後重新整理頁面再試。</LoadError>
+        </p>
       ) : data ? (
         <NetbirdView state={data} setup={setup} busy={busy} error={error} onSetup={() => void generate()} />
       ) : null}

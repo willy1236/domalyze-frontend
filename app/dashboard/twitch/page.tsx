@@ -82,7 +82,11 @@ export default function ChannelListPage() {
         </p>
       )}
 
-      {failed && <p className="text-gray-500 dark:text-gray-400"><LoadError error={error}>無法載入頻道清單，請稍後重新整理頁面再試。</LoadError></p>}
+      {failed && (
+        <p className="text-gray-500 dark:text-gray-400">
+          <LoadError error={error}>無法載入頻道清單，請稍後重新整理頁面再試。</LoadError>
+        </p>
+      )}
 
       {view?.kind === "list" && data && (
         <ul className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">

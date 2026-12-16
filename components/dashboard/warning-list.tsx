@@ -109,11 +109,13 @@ export function WarningList({ guildId, headerActions, rowActions }: WarningListP
 
       {failed && (
         <p className={`py-8 ${muted}`}>
-          <LoadError error={error}>無法載入紀錄，請稍後
-          <button type="button" className={`underline mx-1 ${linkClass}`} onClick={reload}>
-            重試
-          </button>
-          。</LoadError>
+          <LoadError error={error}>
+            無法載入紀錄，請稍後
+            <button type="button" className={`underline mx-1 ${linkClass}`} onClick={reload}>
+              重試
+            </button>
+            。
+          </LoadError>
         </p>
       )}
       {data === null && !failed && <p className={`py-8 ${muted}`}>載入中…</p>}

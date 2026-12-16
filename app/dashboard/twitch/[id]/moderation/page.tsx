@@ -28,8 +28,10 @@ export default function ChannelModerationPage() {
       )}
       {failed ? (
         <div className="border border-champagne/30 px-4 py-6">
-          <LoadError error={error}><p className="mb-4" role="alert">無法載入聊天室管理設定。</p>
-          <Button type="button" onClick={() => void reload()}>重新載入</Button></LoadError>
+          <LoadError error={error}>
+            <p className="mb-4" role="alert">無法載入聊天室管理設定。</p>
+            <Button type="button" onClick={() => void reload()}>重新載入</Button>
+          </LoadError>
         </div>
       ) : data ? (
         <div className="space-y-4">

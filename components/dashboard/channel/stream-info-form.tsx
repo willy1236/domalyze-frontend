@@ -43,7 +43,7 @@ export function StreamInfoForm({ channelId, role, readOnly }: { channelId: strin
   const [busy, setBusy] = useState(false)
   const [notice, setNotice] = useState("")
   const [origin, setOrigin] = useState<string | null>(null)
-  const [searchError, setSearchError] = useState<unknown>(null)
+  const [searchError, setSearchError] = useState<string | null>(null)
   const searchSeq = useRef(0)
 
   useEffect(() => {
@@ -83,7 +83,7 @@ export function StreamInfoForm({ channelId, role, readOnly }: { channelId: strin
       if (handleChannelError(caught)) return
       if (seq === searchSeq.current) {
         setResults([])
-        setSearchError(caught)
+        setSearchError(featureNotConfiguredText(caught))
       }
     }
   }
@@ -180,7 +180,11 @@ export function StreamInfoForm({ channelId, role, readOnly }: { channelId: strin
           disabled={!editable || busy}
           onChange={(event) => void search(event.target.value)}
         />
-        <LoadError error={searchError}>{null}</LoadError>
+        {searchError && (
+          <p role="alert" className="text-sm text-red-700 dark:text-red-300">
+            {searchError}
+          </p>
+        )}
         {results.length > 0 && (
           <div className="flex flex-wrap gap-2 pt-1">
             {results.map((category) => (

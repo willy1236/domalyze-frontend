@@ -52,7 +52,9 @@ export function VoiceRanking({ guildId }: { guildId: string }) {
         <h1 className="mt-2 text-2xl font-serif break-words">{data ? `${data.guild_name} 語音時數排行` : "語音時數排行"}</h1>
       </div>
       {failed && (
-        <p className={mutedClass}><LoadError error={error}>{voiceRankingErrorText(error instanceof DashboardApiError ? error.code : null)}</LoadError></p>
+        <p className={mutedClass}>
+          <LoadError error={error}>{voiceRankingErrorText(error instanceof DashboardApiError ? error.code : null)}</LoadError>
+        </p>
       )}
       {!data && !failed && <p className={mutedClass}>載入中…</p>}
       {data && data.total === 0 && <p className={mutedClass}>這個伺服器還沒有語音時數紀錄。</p>}

@@ -92,10 +92,12 @@ export function ChannelAccessGuard({ channelId, children }: { channelId: string;
   if (view === "failed") {
     return (
       <div className="border border-champagne/30 px-4 py-8 text-center">
-        <LoadError error={error}><p className="mb-4 text-gray-500 dark:text-gray-400">無法載入頻道資料，請稍後再試。</p>
-        <Button type="button" onClick={() => void reload()}>
-          重新載入
-        </Button></LoadError>
+        <LoadError error={error}>
+          <p className="mb-4 text-gray-500 dark:text-gray-400">無法載入頻道資料，請稍後再試。</p>
+          <Button type="button" onClick={() => void reload()}>
+            重新載入
+          </Button>
+        </LoadError>
       </div>
     )
   }

@@ -49,11 +49,11 @@ export function EnforcementList({ channelId, readOnly, onNotEnabled }: Props) {
       } else {
         setNotice(`已把 ${entry.user_name} 加入常客。`)
       }
-    } catch (error) {
-      if (handleChannelError(error)) return
-      if (error instanceof DashboardApiError) {
-        if (error.handled) return
-        switch (error.code) {
+    } catch (caught) {
+      if (handleChannelError(caught)) return
+      if (caught instanceof DashboardApiError) {
+        if (caught.handled) return
+        switch (caught.code) {
           case "channel_not_enabled":
             onNotEnabled()
             return
@@ -68,7 +68,7 @@ export function EnforcementList({ channelId, readOnly, onNotEnabled }: Props) {
             return
         }
       }
-      setNotice(featureNotConfiguredText(error) ?? "操作失敗，請稍後再試。")
+      setNotice(featureNotConfiguredText(caught) ?? "操作失敗，請稍後再試。")
     } finally {
       setBusy(false)
     }

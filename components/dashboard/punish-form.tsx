@@ -377,7 +377,12 @@ function PunishDialog({ guildId, kinds, open, onClose, onDone }: PunishDialogPro
               </option>
             ))}
           </Select>
-          {channelsFailed && <p className={`mt-1 text-xs ${muted}`}><LoadError error={channelsError}>無法載入頻道清單，仍可不公告直接執行。</LoadError></p>}
+          {channelsFailed && (
+            <p className={`mt-1 text-xs ${muted}`}>
+              <LoadError error={channelsError}>無法載入頻道清單。</LoadError>
+              仍可不公告直接執行。
+            </p>
+          )}
         </div>
 
         {outcome && (

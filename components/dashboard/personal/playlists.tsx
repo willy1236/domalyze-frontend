@@ -216,7 +216,13 @@ function PlaylistDetail({
     }
   }
 
-  if (failed) return <p className={mutedClass}><LoadError error={loadError}>找不到這份歌單，可能已被刪除。</LoadError></p>
+  if (failed) {
+    return (
+      <p className={mutedClass}>
+        <LoadError error={loadError}>找不到這份歌單，可能已被刪除。</LoadError>
+      </p>
+    )
+  }
   if (!playlist) return null
 
   const picked = pruneSelection(selected, playlist.songs)
@@ -467,7 +473,9 @@ export function PlaylistsSection({ overview }: { overview: PersonalOverview }) {
   return (
     <PersonalSection title="歌單" locked={isLocked(overview)}>
       {failed ? (
-        <p className={mutedClass}><LoadError error={loadError}>歌單暫時無法載入，請稍後重新整理頁面再試。</LoadError></p>
+        <p className={mutedClass}>
+          <LoadError error={loadError}>歌單暫時無法載入，請稍後重新整理頁面再試。</LoadError>
+        </p>
       ) : data?.unavailable ? (
         <p className={mutedClass}>暫時無法載入。</p>
       ) : data === null || hidden ? null : (

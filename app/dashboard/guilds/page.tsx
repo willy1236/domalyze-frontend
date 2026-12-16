@@ -103,7 +103,9 @@ export default function GuildListPage() {
       )}
 
       {failed && (
-        <p className="text-gray-500 dark:text-gray-400 mb-6"><LoadError error={error}>無法載入伺服器清單，請稍後重新整理頁面再試。</LoadError></p>
+        <p className="text-gray-500 dark:text-gray-400 mb-6">
+          <LoadError error={error}>無法載入伺服器清單，請稍後重新整理頁面再試。</LoadError>
+        </p>
       )}
 
       {list && !failed && list.guilds.length > 0 && (

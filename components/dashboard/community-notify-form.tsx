@@ -384,7 +384,11 @@ export function CommunityNotifyForm({ guildId, items, initial, onClose, onChange
 
       {account && (
         <>
-          {optionsError && <p className="text-sm text-red-700 dark:text-red-300"><LoadError error={optionsLoadError}>無法載入頻道與身分組選項，請重新整理。</LoadError></p>}
+          {optionsError && (
+            <p className="text-sm text-red-700 dark:text-red-300">
+              <LoadError error={optionsLoadError}>無法載入頻道與身分組選項，請重新整理。</LoadError>
+            </p>
+          )}
 
           <div>
             <label htmlFor="community-channel" className={labelClass}>

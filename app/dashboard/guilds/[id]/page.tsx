@@ -73,11 +73,13 @@ function NotifySections() {
 
       {failed && (
         <p className="text-gray-600 dark:text-gray-400">
-          <LoadError error={error}>無法載入通知設定，請稍後
-          <button type="button" className={`underline mx-1 ${linkClass}`} onClick={() => void reload()}>
-            重試
-          </button>
-          。</LoadError>
+          <LoadError error={error}>
+            無法載入通知設定，請稍後
+            <button type="button" className={`underline mx-1 ${linkClass}`} onClick={() => void reload()}>
+              重試
+            </button>
+            。
+          </LoadError>
         </p>
       )}
 

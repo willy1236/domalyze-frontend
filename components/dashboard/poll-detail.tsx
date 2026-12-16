@@ -105,11 +105,13 @@ export function PollDetailView({ guildId, pollId }: { guildId: string; pollId: n
       {notFound && <p className={`py-8 ${muted}`}>找不到這個投票。</p>}
       {failed && !notFound && (
         <p className={`py-8 ${muted}`}>
-          <LoadError error={error}>無法載入這個投票，請稍後
-          <button type="button" className={`underline mx-1 ${linkClass}`} onClick={() => void reload()}>
-            重試
-          </button>
-          。</LoadError>
+          <LoadError error={error}>
+            無法載入這個投票，請稍後
+            <button type="button" className={`underline mx-1 ${linkClass}`} onClick={() => void reload()}>
+              重試
+            </button>
+            。
+          </LoadError>
         </p>
       )}
       {detail === null && !failed && <p className={`py-8 ${muted}`}>載入中…</p>}

@@ -122,7 +122,13 @@ export function OpsAiBlocks() {
   const { data, error, failed, reload } = useLoad(fetchAiBlocks, { keepPrevious: true })
 
   if (isNotBotOwner(error)) return <OpsForbidden />
-  if (failed) return <p className={muted}><LoadError error={error}>無法載入封鎖清單，請稍後重新整理頁面再試。</LoadError></p>
+  if (failed) {
+    return (
+      <p className={muted}>
+        <LoadError error={error}>無法載入封鎖清單，請稍後重新整理頁面再試。</LoadError>
+      </p>
+    )
+  }
   if (data === null) return <p className={muted}>載入中…</p>
 
   return (

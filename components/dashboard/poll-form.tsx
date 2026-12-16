@@ -143,11 +143,13 @@ export function PollForm({ guildId }: { guildId: string }) {
 
       {optionsFailed && (
         <p className="text-sm text-red-700 dark:text-red-300">
-          <LoadError error={optionsLoadError}>無法載入頻道與身分組，請
-          <button type="button" className="underline mx-1" onClick={() => void reload()}>
-            重試
-          </button>
-          。</LoadError>
+          <LoadError error={optionsLoadError}>
+            無法載入頻道與身分組，請
+            <button type="button" className="underline mx-1" onClick={() => void reload()}>
+              重試
+            </button>
+            。
+          </LoadError>
         </p>
       )}
 

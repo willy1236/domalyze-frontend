@@ -364,8 +364,16 @@ export function TicketLobbyForm({ guildId, lobby, restored, onClose, onSaved }: 
         {title}
       </h3>
 
-      {optionsError !== null && <p className="text-sm text-red-700 dark:text-red-300"><LoadError error={optionsError}>無法載入頻道與身分組選項，請重新整理。</LoadError></p>}
-      {loadError !== null && <p className="text-sm text-red-700 dark:text-red-300"><LoadError error={loadError}>無法載入這個大廳，請關閉後重試。</LoadError></p>}
+      {optionsError !== null && (
+        <p className="text-sm text-red-700 dark:text-red-300">
+          <LoadError error={optionsError}>無法載入頻道與身分組選項，請重新整理。</LoadError>
+        </p>
+      )}
+      {loadError !== null && (
+        <p className="text-sm text-red-700 dark:text-red-300">
+          <LoadError error={loadError}>無法載入這個大廳，請關閉後重試。</LoadError>
+        </p>
+      )}
       {!ready && loadError === null && <p className={muted}>載入中…</p>}
 
       {ready && (

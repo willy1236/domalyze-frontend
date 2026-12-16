@@ -116,7 +116,9 @@ export function DriveSection({ overview }: { overview: PersonalOverview }) {
   if (failed) {
     return (
       <PersonalSection title="雲端資料夾共用" locked={isLocked(overview)}>
-        <p className={mutedClass}><LoadError error={loadError}>暫時無法載入，請稍後重新整理頁面再試。</LoadError></p>
+        <p className={mutedClass}>
+          <LoadError error={loadError}>暫時無法載入，請稍後重新整理頁面再試。</LoadError>
+        </p>
       </PersonalSection>
     )
   }

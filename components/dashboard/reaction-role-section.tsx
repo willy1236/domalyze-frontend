@@ -124,11 +124,13 @@ export function ReactionRoleSection({ guildId, headerActions, actions }: Reactio
 
       {failed && (
         <p className={`py-8 ${muted}`}>
-          <LoadError error={error}>無法載入反應身分組，請稍後
-          <button type="button" className={`underline mx-1 ${linkClass}`} onClick={reload}>
-            重試
-          </button>
-          。</LoadError>
+          <LoadError error={error}>
+            無法載入反應身分組，請稍後
+            <button type="button" className={`underline mx-1 ${linkClass}`} onClick={reload}>
+              重試
+            </button>
+            。
+          </LoadError>
         </p>
       )}
       {messages === null && !failed && <p className={`py-8 ${muted}`}>載入中…</p>}

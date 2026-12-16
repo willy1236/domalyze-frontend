@@ -29,7 +29,13 @@ function Members({ guildId, day }: { guildId: string; day: string }) {
   const fetcher = useCallback((signal: AbortSignal) => fetchAiUsageMembers(guildId, day, signal), [guildId, day])
   const { data, error, failed } = useLoad(fetcher)
 
-  const note = failed ? <LoadError error={error}>無法載入成員用量，請稍後再試。</LoadError> : data === null ? "載入中…" : data.members.length === 0 ? "沒有成員用量" : null
+  const note = failed ? (
+    <LoadError error={error}>無法載入成員用量，請稍後再試。</LoadError>
+  ) : data === null ? (
+    "載入中…"
+  ) : data.members.length === 0 ? (
+    "沒有成員用量"
+  ) : null
   if (note !== null || data === null) {
     return (
       <tr>
@@ -88,7 +94,13 @@ function ConfigForm() {
   const [busy, setBusy] = useState(false)
   const [message, setMessage] = useState<{ ok: boolean; text: string } | null>(null)
 
-  if (failed) return <p className={muted}><LoadError error={loadError}>無法載入設定，請稍後重新整理頁面再試。</LoadError></p>
+  if (failed) {
+    return (
+      <p className={muted}>
+        <LoadError error={loadError}>無法載入設定，請稍後重新整理頁面再試。</LoadError>
+      </p>
+    )
+  }
   if (data === null) return <p className={muted}>載入中…</p>
 
   const values = draft ?? (Object.fromEntries(CONFIG_FIELDS.map(({ key }) => [key, String(data[key])])) as Record<keyof AiRuntimeConfig, string>)
@@ -162,7 +174,13 @@ export function OpsAiUsage() {
   const { data, error, failed } = useLoad(fetcher, { keepPrevious: true })
 
   if (isNotBotOwner(error)) return <OpsForbidden />
-  if (failed && data === null) return <p className={muted}><LoadError error={error}>無法載入用量，請稍後重新整理頁面再試。</LoadError></p>
+  if (failed && data === null) {
+    return (
+      <p className={muted}>
+        <LoadError error={error}>無法載入用量，請稍後重新整理頁面再試。</LoadError>
+      </p>
+    )
+  }
   if (data === null) return <p className={muted}>載入中…</p>
 
   const key = data.key_usage

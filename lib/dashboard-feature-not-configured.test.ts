@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it, vi } from "vitest"
 import { FEATURE_NOT_CONFIGURED_TEXT, dashboardFetch } from "./dashboard-api"
-import { CHANNEL_LIST_NOTICES, CHANNEL_NOTICES, parseChannelListNotice, parseChannelNotices } from "./dashboard-channel"
+import { CHANNEL_NOTICES, parseChannelListNotice, parseChannelNotices } from "./dashboard-channel"
 import { failureText as driveFailureText } from "./dashboard-drive"
 import { failureText as playlistFailureText } from "./dashboard-playlists"
 import { LOGIN_NOTICES, isLoginNotice } from "./dashboard-login"
@@ -29,7 +29,7 @@ describe("feature_not_configured", () => {
     expect(alert).toHaveBeenCalledWith(FEATURE_NOT_CONFIGURED_TEXT)
   })
 
-  it("讀取不跳視窗，交給頁面顯示", async () => {
+  it("預設不跳 alert，錯誤交給呼叫端顯示", async () => {
     respond()
     const alert = vi.fn()
     vi.stubGlobal("window", { alert })
@@ -64,12 +64,11 @@ describe("feature_not_configured", () => {
     expect(alert).not.toHaveBeenCalled()
   })
 
-  it("整頁跳轉帶回的 notice 在登入、頻道清單和頻道詳情都有文案", () => {
+  it("整頁跳轉帶回的 notice 只在登入和頻道詳情顯示未設定", () => {
     expect(isLoginNotice("feature_not_configured")).toBe(true)
     expect(parseChannelNotices("feature_not_configured")).toEqual(["feature_not_configured"])
-    expect(parseChannelListNotice("feature_not_configured")).toBe("feature_not_configured")
+    expect(parseChannelListNotice("feature_not_configured")).toBeNull()
     expect(LOGIN_NOTICES.feature_not_configured).toContain("未設定")
     expect(CHANNEL_NOTICES.feature_not_configured).toContain("未設定")
-    expect(CHANNEL_LIST_NOTICES.feature_not_configured).toContain("未設定")
   })
 })

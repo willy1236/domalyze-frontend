@@ -61,7 +61,13 @@ function ChannelSwitches({ guild, onChanged }: { guild: AiGuild; onChanged: () =
     }
   }
 
-  if (failed) return <p className={`text-xs ${muted}`}><LoadError error={loadError}>無法載入頻道，請稍後再試。</LoadError></p>
+  if (failed) {
+    return (
+      <p className={`text-xs ${muted}`}>
+        <LoadError error={loadError}>無法載入頻道，請稍後再試。</LoadError>
+      </p>
+    )
+  }
   if (data === null) return <p className={`text-xs ${muted}`}>載入中…</p>
   return (
     <div className="space-y-2">
@@ -146,7 +152,9 @@ export function OpsAiGuilds() {
   if (failed) {
     return (
       <>
-        <p className={muted}><LoadError error={error}>無法載入伺服器清單，請稍後重新整理頁面再試。</LoadError></p>
+        <p className={muted}>
+          <LoadError error={error}>無法載入伺服器清單，請稍後重新整理頁面再試。</LoadError>
+        </p>
         <OpsAiBlocks />
       </>
     )
