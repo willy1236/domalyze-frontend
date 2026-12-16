@@ -37,11 +37,11 @@ export function fetchPreview(
   return dashboardFetch<PreviewResult>(
     `/dashboard/guilds/${encodeURIComponent(guildId)}/preview`,
     { method: "POST", json: { notify_type: notifyType, values } },
-    { signal },
+    { signal, silentFeatureNotConfigured: true },
   )
 }
 
-/** 表單用：值變動後稍等一下再向後端取範例；失敗時 error 為 true，保留上一次的結果。 */
+/** 表單用：值變動後稍等一下再取範例；失敗時保留上一次的結果。 */
 export function useNotifyPreview(
   guildId: string,
   notifyType: string,
@@ -50,18 +50,19 @@ export function useNotifyPreview(
   delayMs = 400,
 ) {
   const [preview, setPreview] = useState<PreviewResult | null>(null)
-  const [error, setError] = useState(false)
+  const [error, setError] = useState<unknown>(null)
 
   useEffect(() => {
     const controller = new AbortController()
     const timer = setTimeout(() => {
       fetchPreview(guildId, notifyType, { role_id: roleId, message }, controller.signal)
         .then((result) => {
+          if (controller.signal.aborted) return
           setPreview(result)
-          setError(false)
+          setError(null)
         })
-        .catch(() => {
-          if (!controller.signal.aborted) setError(true)
+        .catch((error: unknown) => {
+          if (!controller.signal.aborted) setError(error)
         })
     }, delayMs)
     return () => {

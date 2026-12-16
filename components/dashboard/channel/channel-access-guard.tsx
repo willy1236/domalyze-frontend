@@ -10,6 +10,7 @@ import {
   channelLeaveTarget, fetchChannel, isChannelForbidden, leaveIfUnlinked } from "@/lib/dashboard-channel"
 import { useDashboardUser } from "@/lib/dashboard-user"
 import { useLoad } from "@/lib/use-load"
+import { LoadError } from "@/components/dashboard/load-error"
 
 export type ChannelGuardView = "forbidden" | "failed" | "loading" | "ready"
 
@@ -91,10 +92,10 @@ export function ChannelAccessGuard({ channelId, children }: { channelId: string;
   if (view === "failed") {
     return (
       <div className="border border-champagne/30 px-4 py-8 text-center">
-        <p className="mb-4 text-gray-500 dark:text-gray-400">無法載入頻道資料，請稍後再試。</p>
+        <LoadError error={error}><p className="mb-4 text-gray-500 dark:text-gray-400">無法載入頻道資料，請稍後再試。</p>
         <Button type="button" onClick={() => void reload()}>
           重新載入
-        </Button>
+        </Button></LoadError>
       </div>
     )
   }

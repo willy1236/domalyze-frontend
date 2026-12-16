@@ -1,5 +1,6 @@
 "use client"
 
+import { LoadError } from "@/components/dashboard/load-error"
 import { type ReactNode, useCallback } from "react"
 import Link from "next/link"
 import { type PublicProfile, buildBlocks, discordLabel, fetchPublicProfile, hasNoContent } from "@/lib/dashboard-public"
@@ -34,11 +35,13 @@ export function NotFoundView() {
   )
 }
 
-export function UnavailableView() {
+export function UnavailableView({ error }: { error?: unknown }) {
   return (
     <Shell>
       <h1 className="text-2xl font-serif mb-3">暫時無法顯示</h1>
-      <p className={mutedClass}>服務暫時無法使用，請稍後重新整理頁面再試。</p>
+      <p className={mutedClass}>
+        <LoadError error={error}>服務暫時無法使用，請稍後重新整理頁面再試。</LoadError>
+      </p>
     </Shell>
   )
 }
@@ -119,8 +122,8 @@ export function PublicProfileView({ profile }: { profile: PublicProfile }) {
 /** 載入並顯示公開頁；不需要登入 */
 export function PublicProfilePage({ username }: { username: string }) {
   const fetcher = useCallback((signal: AbortSignal) => fetchPublicProfile(username, signal), [username])
-  const { data, failed } = useLoad(fetcher)
-  if (failed) return <UnavailableView />
+  const { data, error, failed } = useLoad(fetcher)
+  if (failed) return <UnavailableView error={error} />
   if (!data) return <Shell>{null}</Shell>
   if (data.kind === "not_found") return <NotFoundView />
   if (data.kind === "unavailable") return <UnavailableView />

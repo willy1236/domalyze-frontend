@@ -15,13 +15,14 @@ const DEFAULT_NEXT = "/dashboard"
 
 export type LoginProvider = "discord" | "domalyze" | "twitch"
 
-export type LoginNotice = "domalyze_denied" | "domalyze_unavailable" | "domalyze_no_discord" | "domalyze_expired"
+export type LoginNotice = "domalyze_denied" | "domalyze_unavailable" | "domalyze_no_discord" | "domalyze_expired" | "feature_not_configured"
 
 export const LOGIN_NOTICES: Record<LoginNotice, string> = {
   domalyze_denied: "無法以這個析域帳號登入。",
   domalyze_unavailable: "析域帳號暫時無法登入，請稍後再試，或改用 Discord 登入。",
   domalyze_no_discord: "這個析域帳號還沒有連結 Discord 或 Twitch。請先到析域帳號頁連結 Discord 或 Twitch，或改用 Discord 登入。",
   domalyze_expired: "登入已逾時，請重新開始。",
+  feature_not_configured: "這個登入方式未設定，請改用其他方式登入。",
 }
 
 export function isLoginNotice(value: string | null): value is LoginNotice {

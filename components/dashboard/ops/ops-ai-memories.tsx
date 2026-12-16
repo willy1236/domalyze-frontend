@@ -13,6 +13,7 @@ import {
 import { isValidId } from "@/lib/dashboard-ops-discord"
 import { useLoad } from "@/lib/use-load"
 import { OpsForbidden } from "./ops-forbidden"
+import { LoadError } from "@/components/dashboard/load-error"
 
 const muted = "text-gray-600 dark:text-gray-400"
 const danger = "text-red-600 dark:text-red-400"
@@ -110,7 +111,7 @@ function Member({ userId }: { userId: string }) {
   if (failed)
     return (
       <p role="alert" className={`text-xs ${danger}`}>
-        {aiMemoryErrorText(error) ?? "無法載入記憶。"}
+        <LoadError error={error}>{aiMemoryErrorText(error) ?? "無法載入記憶。"}</LoadError>
       </p>
     )
   if (data === null) return <p className={muted}>載入中…</p>

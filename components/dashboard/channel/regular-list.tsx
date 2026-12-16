@@ -5,6 +5,7 @@ import { Button } from "@/components/ui"
 import { DashboardApiError, dashboardFetch } from "@/lib/dashboard-api"
 import { useLoad } from "@/lib/use-load"
 import { useChannelError } from "./channel-access-guard"
+import { LoadError } from "@/components/dashboard/load-error"
 
 interface Regular {
   user_id: string
@@ -25,7 +26,7 @@ export function RegularList({ channelId, readOnly, onNotEnabled }: Props) {
     [path],
   )
   const handleChannelError = useChannelError()
-  const { data, failed, reload } = useLoad(fetcher, { onError: handleChannelError })
+  const { data, error: loadError, failed, reload } = useLoad(fetcher, { onError: handleChannelError })
   const [login, setLogin] = useState("")
   const [busy, setBusy] = useState(false)
   const [notice, setNotice] = useState("")
@@ -99,8 +100,10 @@ export function RegularList({ channelId, readOnly, onNotEnabled }: Props) {
       {notice && <p role="alert" className="mb-4 text-sm text-red-700 dark:text-red-300">{notice}</p>}
       {failed ? (
         <div className="border border-champagne/30 px-4 py-6 text-center">
-          <p className="mb-4 text-gray-500 dark:text-gray-400">無法載入常客名單。</p>
-          <Button type="button" onClick={() => void reload()}>重新載入</Button>
+          <LoadError error={loadError}>
+            <p className="mb-4 text-gray-500 dark:text-gray-400">無法載入常客名單。</p>
+            <Button type="button" onClick={() => void reload()}>重新載入</Button>
+          </LoadError>
         </div>
       ) : data === null ? (
         <div className="min-h-24" aria-busy="true" />

@@ -1,4 +1,4 @@
-import { DashboardApiError, dashboardFetch } from "./dashboard-api"
+import { DashboardApiError, FEATURE_NOT_CONFIGURED_TEXT, dashboardFetch, isFeatureNotConfigured } from "./dashboard-api"
 
 const FORBIDDEN_CHARS = /[\\/:*?"<>|\u0000-\u001f\u007f]/g
 const MAX_TITLE_LENGTH = 50
@@ -15,6 +15,7 @@ export function pollExportFilename(id: number, title: string): string {
 
 /** 匯出失敗時給使用者看的文字 */
 export function exportErrorText(error: unknown): string {
+  if (isFeatureNotConfigured(error)) return FEATURE_NOT_CONFIGURED_TEXT
   if (error instanceof DashboardApiError) {
     if (error.code === "results_hidden") return "目前看不到這個投票的結果，無法匯出。"
     if (error.status === 404) return "找不到這個投票。"

@@ -17,6 +17,7 @@ import {
 } from "@/lib/dashboard-settings"
 import { useLoad } from "@/lib/use-load"
 import { ConflictNotice } from "./conflict-notice"
+import { LoadError } from "@/components/dashboard/load-error"
 
 const muted = "text-gray-600 dark:text-gray-400"
 const linkClass =
@@ -137,7 +138,7 @@ export function SettingsSection({
   extra?: (settings: SettingsResponse, update: (next: SettingsResponse) => void, reload: () => Promise<void>) => ReactNode
 }) {
   const fetcher = useCallback((signal: AbortSignal) => fetchSettings(guildId, signal), [guildId])
-  const { data, setData, failed, reload } = useLoad(fetcher)
+  const { data, setData, error, failed, reload } = useLoad(fetcher)
 
   return (
     <section id="settings" className="scroll-mt-6">
@@ -147,11 +148,11 @@ export function SettingsSection({
 
       {failed && (
         <p className={`py-8 ${muted}`}>
-          無法載入基本設定，請稍後
+          <LoadError error={error}>無法載入基本設定，請稍後
           <button type="button" className={`underline mx-1 ${linkClass}`} onClick={() => void reload()}>
             重試
           </button>
-          。
+          。</LoadError>
         </p>
       )}
       {data === null && !failed && <p className={`py-8 ${muted}`}>載入中…</p>}

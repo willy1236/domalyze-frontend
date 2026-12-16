@@ -10,6 +10,7 @@ import {
 } from "@/lib/dashboard-channel-automod"
 import { formatDateTime } from "@/lib/dashboard-giveaways"
 import { useLoad } from "@/lib/use-load"
+import { LoadError } from "@/components/dashboard/load-error"
 
 /** 擋下紀錄的清單；沒有紀錄時顯示空狀態。 */
 export function AutomodBlockList({ blocks }: { blocks: AutomodBlock[] }) {
@@ -46,10 +47,12 @@ export function AutomodBlocks({ channelId }: { channelId: string }) {
       </p>
       {error ? (
         <div className="border border-champagne/30 px-4 py-6 text-center">
-          <p className="mb-4 text-gray-500 dark:text-gray-400">無法載入，請稍後再試。</p>
-          <Button type="button" onClick={() => void reload()}>
-            重新載入
-          </Button>
+          <LoadError error={error}>
+            <p className="mb-4 text-gray-500 dark:text-gray-400">無法載入，請稍後再試。</p>
+            <Button type="button" onClick={() => void reload()}>
+              重新載入
+            </Button>
+          </LoadError>
         </div>
       ) : data === null ? (
         <div className="min-h-24" aria-busy="true" />

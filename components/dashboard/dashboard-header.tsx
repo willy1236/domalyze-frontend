@@ -5,7 +5,7 @@ import Link from "next/link"
 import { usePathname } from "next/navigation"
 import { Button } from "@/components/ui"
 import { UserAvatar } from "@/components/user-avatar"
-import { LAST_USER_KEY, dashboardFetch, discardDrafts } from "@/lib/dashboard-api"
+import { DashboardApiError, LAST_USER_KEY, dashboardFetch, discardDrafts } from "@/lib/dashboard-api"
 import { type DashboardUser, dashboardNav } from "@/lib/dashboard-user"
 
 export type { DashboardUser }
@@ -28,9 +28,11 @@ export function DashboardHeader({ user }: { user: DashboardUser }) {
       // 整頁重新載入，清掉登入期間留在記憶體的狀態
       // eslint-disable-next-line @next/next/no-location-assign-relative-destination
       window.location.href = "/"
-    } catch {
+    } catch (error) {
       setBusy(false)
-      window.alert("登出失敗，請稍後再試。")
+      if (!(error instanceof DashboardApiError && error.handled)) {
+        window.alert("登出失敗，請稍後再試。")
+      }
     }
   }
 

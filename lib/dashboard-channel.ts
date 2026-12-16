@@ -1,6 +1,6 @@
 // 實況主頻道後台的資料與共用判斷。
 
-import { API_BASE, DashboardApiError, dashboardFetch } from "./dashboard-api"
+import { API_BASE, DashboardApiError, FEATURE_NOT_CONFIGURED_TEXT, dashboardFetch } from "./dashboard-api"
 import type { AuditEntriesPage } from "./dashboard-audit"
 import type { ChannelHealth } from "./dashboard-channel-health"
 
@@ -112,6 +112,7 @@ export type ChannelNotice =
   | "channel_banned"
   | "disable_bot_offline"
   | "owner_only"
+  | "feature_not_configured"
 
 export const CHANNEL_NOTICES: Record<ChannelNotice, string> = {
   wrong_account: "請用頻道本人的帳號授權。",
@@ -121,6 +122,7 @@ export const CHANNEL_NOTICES: Record<ChannelNotice, string> = {
   channel_banned: "這個頻道已被停權，不能啟用星羽。",
   disable_bot_offline: "已停用，但星羽暫時離線，上線後會離開聊天室。",
   owner_only: "只有實況主本人能啟用或修復星羽。",
+  feature_not_configured: FEATURE_NOT_CONFIGURED_TEXT,
 }
 
 /** 停用成功後要顯示的提示：星羽沒有完成同步時，state 已經是已停用，但還在聊天室，要等它上線才會離開 */
@@ -172,11 +174,12 @@ export function linkTwitchNote(loginMethod: "discord" | "domalyze" | "twitch" | 
 }
 
 /** 頻道清單頁網址 `?notice=` 帶的代碼 */
-export type ChannelListNotice = "channel_unlinked" | "mod_removed"
+export type ChannelListNotice = "channel_unlinked" | "mod_removed" | "feature_not_configured"
 
 export const CHANNEL_LIST_NOTICES: Record<ChannelListNotice, string> = {
   channel_unlinked: "剛才的頻道已不在這個析域帳號的連結裡，已回到頻道清單。",
   mod_removed: "你已不能管理剛才的頻道：可能已不是這個頻道的 mod，或實況主關閉了 mod 協作。已回到頻道清單。",
+  feature_not_configured: FEATURE_NOT_CONFIGURED_TEXT,
 }
 
 export const CHANNEL_UNLINKED_URL = `${CHANNEL_LIST_PATH}?notice=channel_unlinked`

@@ -20,6 +20,7 @@ import {
 } from "@/lib/dashboard-reaction-roles"
 import { WarnIcon } from "./icons"
 import { MessageEditor } from "./message-editor"
+import { LoadError } from "@/components/dashboard/load-error"
 
 const labelClass = "block text-sm text-gray-600 dark:text-gray-400 mb-1"
 const muted = "text-gray-600 dark:text-gray-400"
@@ -75,7 +76,7 @@ export function ReactionRoleResendButton({
     },
     [guildId, message.message_id],
   )
-  const { data: loaded, failed: loadFailed } = useLoad(open ? fetcher : null)
+  const { data: loaded, error: loadError, failed: loadFailed } = useLoad(open ? fetcher : null)
   const detail = loaded?.detail ?? null
   const options = loaded?.options ?? null
 
@@ -199,7 +200,7 @@ export function ReactionRoleResendButton({
           </div>
         ) : (
           <>
-            {loadFailed && <Problem>無法載入這則的內容與頻道選項，請關閉後重試。</Problem>}
+            {loadFailed && <Problem><LoadError error={loadError}>無法載入這則的內容與頻道選項，請關閉後重試。</LoadError></Problem>}
             {!detail && !loadFailed && <p className={`mt-3 text-sm ${muted}`}>載入中…</p>}
             {detail && (
               <div className="mt-3 space-y-4">

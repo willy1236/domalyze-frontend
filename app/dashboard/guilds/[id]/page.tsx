@@ -9,6 +9,7 @@ import { ChannelNotifySection } from "@/components/dashboard/channel-notify-sect
 import { CommunityNotifySection } from "@/components/dashboard/community-notify-section"
 import { WarnIcon } from "@/components/dashboard/icons"
 import { SectionGuard } from "@/components/dashboard/section-guard"
+import { LoadError } from "@/components/dashboard/load-error"
 
 function isInvalid(item: NotifyItem): boolean {
   return item.channel.invalid !== null || (item.role?.invalid ?? null) !== null
@@ -33,7 +34,7 @@ function NotifySections() {
       dashboardFetch<NotifyLists>(`/dashboard/guilds/${encodeURIComponent(id)}/notifies`, {}, { signal }),
     [id],
   )
-  const { data: lists, failed, reload } = useLoad(fetcher)
+  const { data: lists, error, failed, reload } = useLoad(fetcher)
 
   const channelCount = lists?.channel_notifies.length ?? 0
   const communityCount = lists?.community_notifies.length ?? 0
@@ -72,11 +73,11 @@ function NotifySections() {
 
       {failed && (
         <p className="text-gray-600 dark:text-gray-400">
-          無法載入通知設定，請稍後
+          <LoadError error={error}>無法載入通知設定，請稍後
           <button type="button" className={`underline mx-1 ${linkClass}`} onClick={() => void reload()}>
             重試
           </button>
-          。
+          。</LoadError>
         </p>
       )}
 

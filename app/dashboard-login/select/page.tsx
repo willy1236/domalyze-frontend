@@ -5,6 +5,7 @@ import { DashboardApiError, dashboardFetch } from "@/lib/dashboard-api"
 import { forgetNext, loginPageUrl, sanitizeNext, selectErrorAction } from "@/lib/dashboard-login"
 import { useLoad } from "@/lib/use-load"
 import { LoginNoticeBox, LoginShell } from "../login-shell"
+import { LoadError } from "@/components/dashboard/load-error"
 
 interface Candidate {
   id: string
@@ -46,7 +47,7 @@ export default function DashboardLoginSelectPage() {
     (signal: AbortSignal) => dashboardFetch<Candidates>("/dashboard/login/candidates", {}, { signal }),
     [],
   )
-  const { data, failed, reload } = useLoad(fetcher, {
+  const { data, error: loadError, failed, reload } = useLoad(fetcher, {
     onError: (e) => {
       if (errorAction(e) === "restart") backToLogin()
     },
@@ -70,7 +71,7 @@ export default function DashboardLoginSelectPage() {
       } else if (action === "reload") {
         setError("這個 Discord 已不在可選的清單中，請重新選擇。")
         void reload()
-      } else {
+      } else if (!(e instanceof DashboardApiError && e.handled)) {
         setError("登入失敗，請稍後再試。")
       }
     }
@@ -79,7 +80,7 @@ export default function DashboardLoginSelectPage() {
   return (
     <LoginShell title="選擇 Discord 帳號">
       {error && <LoginNoticeBox>{error}</LoginNoticeBox>}
-      {failed && !error && <LoginNoticeBox>無法載入帳號清單，請稍後重新整理頁面再試。</LoginNoticeBox>}
+      {failed && !error && <LoginNoticeBox><LoadError error={loadError}>無法載入帳號清單，請稍後重新整理頁面再試。</LoadError></LoginNoticeBox>}
       {data && (
         <ul className="flex flex-col gap-3">
           {data.candidates.map((c) => (

@@ -5,6 +5,7 @@ import { DashboardApiError, dashboardFetch } from "@/lib/dashboard-api"
 import { type PersonalOverview, isLocked } from "@/lib/dashboard-personal"
 import { useLoad } from "@/lib/use-load"
 import { PersonalSection } from "./personal-section"
+import { LoadError } from "@/components/dashboard/load-error"
 
 const buttonClass =
   "border border-primary/30 dark:border-champagne/30 text-primary dark:text-silver px-3 py-1.5 text-xs tracking-widest uppercase hover:bg-primary hover:text-white dark:hover:bg-champagne dark:hover:text-background-dark transition-colors disabled:opacity-60 disabled:hover:bg-transparent disabled:cursor-not-allowed"
@@ -152,7 +153,7 @@ function failureMessage(e: unknown): string | null {
 /** NetBird 區塊：節點資訊與按下才產生的安裝指令；沒有析域帳號時唯讀 */
 export function NetbirdSection({ overview }: { overview: PersonalOverview }) {
   const fetcher = useCallback((signal: AbortSignal) => dashboardFetch<NetbirdState>("/dashboard/personal/netbird", {}, { signal }), [])
-  const { data, failed, reload } = useLoad(fetcher)
+  const { data, error: loadError, failed, reload } = useLoad(fetcher)
   const [setup, setSetup] = useState<NetbirdSetup | null>(null)
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState<string | null>(null)
@@ -173,7 +174,7 @@ export function NetbirdSection({ overview }: { overview: PersonalOverview }) {
   return (
     <PersonalSection title="NetBird" locked={isLocked(overview)}>
       {failed ? (
-        <p className={mutedClass}>NetBird 暫時連不上，請稍後重新整理頁面再試。</p>
+        <p className={mutedClass}><LoadError error={loadError}>NetBird 暫時連不上，請稍後重新整理頁面再試。</LoadError></p>
       ) : data ? (
         <NetbirdView state={data} setup={setup} busy={busy} error={error} onSetup={() => void generate()} />
       ) : null}

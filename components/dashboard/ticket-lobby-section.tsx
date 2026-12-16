@@ -13,6 +13,7 @@ import {
   type TicketLobby,
 } from "@/lib/dashboard-tickets"
 import { useLoad } from "@/lib/use-load"
+import { LoadError } from "@/components/dashboard/load-error"
 
 const muted = "text-gray-600 dark:text-gray-400"
 const linkClass =
@@ -159,7 +160,7 @@ interface TicketLobbySectionProps {
 /** 私人頻道區塊：大廳一覽與私人頻道清單，進入頁面時載入並檢查 Discord 現況，另有手動重新整理。 */
 export function TicketLobbySection({ guildId, headerActions, lobbyActions, ticketActions }: TicketLobbySectionProps) {
   const fetcher = useCallback((signal: AbortSignal) => fetchTickets(guildId, signal), [guildId])
-  const { data, failed, loading, reload: load } = useLoad(fetcher)
+  const { data, error, failed, loading, reload: load } = useLoad(fetcher)
   const reload = useCallback(() => void load(), [load])
   const rowActions = ticketActions && ((t: TicketItem) => ticketActions(t, reload))
 
@@ -177,11 +178,11 @@ export function TicketLobbySection({ guildId, headerActions, lobbyActions, ticke
 
       {failed && (
         <p className={`py-8 ${muted}`}>
-          無法載入私人頻道，請稍後
+          <LoadError error={error}>無法載入私人頻道，請稍後
           <button type="button" className={`underline mx-1 ${linkClass}`} onClick={reload}>
             重試
           </button>
-          。
+          。</LoadError>
         </p>
       )}
       {data === null && !failed && <p className={`py-8 ${muted}`}>載入中…</p>}

@@ -3,6 +3,7 @@
 import { useCallback, useState, type FormEvent } from "react"
 import { Button } from "@/components/ui"
 import { DashboardApiError, dashboardFetch } from "@/lib/dashboard-api"
+import { LoadError } from "@/components/dashboard/load-error"
 import { useLoad } from "@/lib/use-load"
 import { useChannelError } from "./channel-access-guard"
 
@@ -79,8 +80,10 @@ export function BlockedTerms({ channelId, readOnly }: Props) {
         </p>
       ) : failed ? (
         <div>
-          <p className="mb-4" role="alert">目前無法讀取 Blocked Terms。</p>
-          <Button type="button" onClick={() => void reload()}>重試</Button>
+          <LoadError error={error}>
+            <p className="mb-4" role="alert">目前無法讀取 Blocked Terms。</p>
+            <Button type="button" onClick={() => void reload()}>重試</Button>
+          </LoadError>
         </div>
       ) : data === null ? (
         <p aria-busy="true" role="status">載入中…</p>

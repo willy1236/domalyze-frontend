@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useRef, useState, type FormEvent } from "react"
 import { Button, Input, LinkButton } from "@/components/ui"
 import { DashboardApiError, dashboardFetch } from "@/lib/dashboard-api"
+import { LoadError } from "@/components/dashboard/load-error"
 import { enableUrl, type ChannelRole } from "@/lib/dashboard-channel"
 import { useLoad } from "@/lib/use-load"
 import { useChannelError } from "./channel-access-guard"
@@ -42,6 +43,7 @@ export function StreamInfoForm({ channelId, role, readOnly }: { channelId: strin
   const [busy, setBusy] = useState(false)
   const [notice, setNotice] = useState("")
   const [origin, setOrigin] = useState<string | null>(null)
+  const [searchError, setSearchError] = useState<unknown>(null)
   const searchSeq = useRef(0)
 
   useEffect(() => {
@@ -69,6 +71,7 @@ export function StreamInfoForm({ channelId, role, readOnly }: { channelId: strin
   async function search(value: string) {
     setQuery(value)
     const seq = ++searchSeq.current
+    setSearchError(null)
     if (!value.trim()) {
       setResults([])
       return
@@ -78,7 +81,10 @@ export function StreamInfoForm({ channelId, role, readOnly }: { channelId: strin
       if (seq === searchSeq.current) setResults(found.categories)
     } catch (caught) {
       if (handleChannelError(caught)) return
-      if (seq === searchSeq.current) setResults([])
+      if (seq === searchSeq.current) {
+        setResults([])
+        setSearchError(caught)
+      }
     }
   }
 
@@ -121,10 +127,10 @@ export function StreamInfoForm({ channelId, role, readOnly }: { channelId: strin
             {reauthorize}
           </>
         ) : (
-          <>
+          <LoadError error={error}>
             <p className="mb-4" role="alert">目前無法讀取實況資訊。</p>
             <Button type="button" onClick={() => void reload()}>重試</Button>
-          </>
+          </LoadError>
         )}
       </div>
     )
@@ -174,6 +180,7 @@ export function StreamInfoForm({ channelId, role, readOnly }: { channelId: strin
           disabled={!editable || busy}
           onChange={(event) => void search(event.target.value)}
         />
+        <LoadError error={searchError}>{null}</LoadError>
         {results.length > 0 && (
           <div className="flex flex-wrap gap-2 pt-1">
             {results.map((category) => (

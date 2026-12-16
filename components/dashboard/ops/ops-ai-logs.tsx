@@ -19,6 +19,7 @@ import { useLoad } from "@/lib/use-load"
 import { DisclosureButton } from "./ops-disclosure-button"
 import { OpsForbidden } from "./ops-forbidden"
 import { Pager, usePager } from "./ops-ai-pager"
+import { LoadError } from "@/components/dashboard/load-error"
 
 const muted = "text-gray-600 dark:text-gray-400"
 const danger = "text-red-600 dark:text-red-400"
@@ -267,7 +268,7 @@ export function OpsAiLogs() {
       />
       {failed && (
         <p role="alert" className={`text-xs ${danger}`}>
-          {aiLogErrorText(error) ?? "無法載入對話紀錄。"}
+          <LoadError error={error}>{aiLogErrorText(error) ?? "無法載入對話紀錄。"}</LoadError>
         </p>
       )}
       {data === null ? (

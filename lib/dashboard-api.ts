@@ -37,6 +37,8 @@ export interface DashboardFetchOptions {
   silentSessionExpired?: boolean
   /** 收到 session_expired 視同成功（登出用）：不提示、不導向，回傳 undefined */
   sessionExpiredIsOk?: boolean
+  /** 背景 POST 由呼叫端處理功能未設定的錯誤 */
+  silentFeatureNotConfigured?: boolean
   /** 成功時的回應解析方式；預設 JSON，"blob" 用於檔案下載 */
   as?: "json" | "blob"
 }
@@ -62,6 +64,14 @@ export class DashboardApiError extends Error {
     this.body = body
     this.handled = handled
   }
+}
+
+/** 後端缺可選憑證時的錯誤碼（HTTP 503；整頁跳轉入口則用 `?notice=` 帶回） */
+export const FEATURE_NOT_CONFIGURED = "feature_not_configured"
+export const FEATURE_NOT_CONFIGURED_TEXT = "此功能未設定，目前無法使用。"
+
+export function isFeatureNotConfigured(error: unknown): boolean {
+  return error instanceof DashboardApiError && error.code === FEATURE_NOT_CONFIGURED
 }
 
 let hooks: DashboardHooks = {}
@@ -213,6 +223,11 @@ export async function dashboardFetch<T = unknown>(
     case "bot_unavailable":
       window.alert("服務暫時無法使用，請稍後再試。")
       throw new DashboardApiError(res.status, code, data, true)
+    case FEATURE_NOT_CONFIGURED: {
+      const alertUser = !options.silentFeatureNotConfigured && (rest.method ?? "GET").toUpperCase() !== "GET"
+      if (alertUser) window.alert(FEATURE_NOT_CONFIGURED_TEXT)
+      throw new DashboardApiError(res.status, code, data, alertUser)
+    }
     default:
       // 其他錯誤碼，或沒有 error 欄位：交給呼叫端當一般錯誤處理，不導向
       throw new DashboardApiError(res.status, code, data, false)

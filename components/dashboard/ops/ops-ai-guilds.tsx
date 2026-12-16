@@ -15,6 +15,7 @@ import {
 import { useLoad } from "@/lib/use-load"
 import { OpsAiBlocks } from "./ops-ai-blocks"
 import { OpsForbidden } from "./ops-forbidden"
+import { LoadError } from "@/components/dashboard/load-error"
 
 const muted = "text-gray-600 dark:text-gray-400"
 
@@ -42,7 +43,7 @@ function GuildIcon({ guild }: { guild: AiGuild }) {
 /** 展開後的頻道開關；每次切換後通知清單重新載入，收合時的「已關閉」才會跟著更新 */
 function ChannelSwitches({ guild, onChanged }: { guild: AiGuild; onChanged: () => Promise<void> }) {
   const fetcher = useCallback((signal: AbortSignal) => fetchAiChannels(guild.id, signal), [guild.id])
-  const { data, failed, setData } = useLoad(fetcher)
+  const { data, error: loadError, failed, setData } = useLoad(fetcher)
   const [busyId, setBusyId] = useState<string | null>(null)
   const [error, setError] = useState<string | null>(null)
 
@@ -60,7 +61,7 @@ function ChannelSwitches({ guild, onChanged }: { guild: AiGuild; onChanged: () =
     }
   }
 
-  if (failed) return <p className={`text-xs ${muted}`}>無法載入頻道，請稍後再試。</p>
+  if (failed) return <p className={`text-xs ${muted}`}><LoadError error={loadError}>無法載入頻道，請稍後再試。</LoadError></p>
   if (data === null) return <p className={`text-xs ${muted}`}>載入中…</p>
   return (
     <div className="space-y-2">
@@ -145,7 +146,7 @@ export function OpsAiGuilds() {
   if (failed) {
     return (
       <>
-        <p className={muted}>無法載入伺服器清單，請稍後重新整理頁面再試。</p>
+        <p className={muted}><LoadError error={error}>無法載入伺服器清單，請稍後重新整理頁面再試。</LoadError></p>
         <OpsAiBlocks />
       </>
     )

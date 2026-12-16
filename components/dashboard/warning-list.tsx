@@ -13,6 +13,7 @@ import {
   type WarningRecord,
 } from "@/lib/dashboard-warnings"
 import { useLoad } from "@/lib/use-load"
+import { LoadError } from "@/components/dashboard/load-error"
 
 const muted = "text-gray-600 dark:text-gray-400"
 const linkClass =
@@ -37,7 +38,7 @@ export function WarningList({ guildId, headerActions, rowActions }: WarningListP
     (signal: AbortSignal) => fetchWarnings(guildId, { member: member?.id ?? null, kind, page }, signal),
     [guildId, member, kind, page],
   )
-  const { data, failed, loading, reload: load } = useLoad(fetcher, { keepPrevious: true })
+  const { data, error, failed, loading, reload: load } = useLoad(fetcher, { keepPrevious: true })
 
   const filtered = member !== null || kind !== null
   const reload = () => void load()
@@ -108,11 +109,11 @@ export function WarningList({ guildId, headerActions, rowActions }: WarningListP
 
       {failed && (
         <p className={`py-8 ${muted}`}>
-          無法載入紀錄，請稍後
+          <LoadError error={error}>無法載入紀錄，請稍後
           <button type="button" className={`underline mx-1 ${linkClass}`} onClick={reload}>
             重試
           </button>
-          。
+          。</LoadError>
         </p>
       )}
       {data === null && !failed && <p className={`py-8 ${muted}`}>載入中…</p>}

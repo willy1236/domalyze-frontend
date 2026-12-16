@@ -14,6 +14,7 @@ import {
 import { useLoad } from "@/lib/use-load"
 import { useChannelError } from "./channel-access-guard"
 import { EnforcementEntryView } from "./enforcement-entry"
+import { LoadError } from "@/components/dashboard/load-error"
 
 interface Props {
   channelId: string
@@ -26,7 +27,7 @@ export function EnforcementList({ channelId, readOnly, onNotEnabled }: Props) {
   const [offset, setOffset] = useState(0)
   const handleChannelError = useChannelError()
   const fetcher = useCallback((signal: AbortSignal) => fetchChannelEnforcement(channelId, offset, signal), [channelId, offset])
-  const { data, failed, reload } = useLoad(fetcher, { keepPrevious: true, onError: handleChannelError })
+  const { data, error, failed, reload } = useLoad(fetcher, { keepPrevious: true, onError: handleChannelError })
   const [busy, setBusy] = useState(false)
   const [notice, setNotice] = useState("")
   const [lifted, setLifted] = useState<ReadonlySet<number>>(new Set())
@@ -87,10 +88,12 @@ export function EnforcementList({ channelId, readOnly, onNotEnabled }: Props) {
       )}
       {failed ? (
         <div className="border border-champagne/30 px-4 py-6 text-center">
-          <p className="mb-4 text-gray-500 dark:text-gray-400">無法載入執法紀錄。</p>
-          <Button type="button" onClick={() => void reload()}>
-            重新載入
-          </Button>
+          <LoadError error={error}>
+            <p className="mb-4 text-gray-500 dark:text-gray-400">無法載入執法紀錄。</p>
+            <Button type="button" onClick={() => void reload()}>
+              重新載入
+            </Button>
+          </LoadError>
         </div>
       ) : data === null ? (
         <div className="min-h-24" aria-busy="true" />

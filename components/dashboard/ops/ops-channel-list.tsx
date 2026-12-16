@@ -17,6 +17,7 @@ import {
 import { useLoad } from "@/lib/use-load"
 import { OpsChannelRow } from "./ops-channel-row"
 import { OpsForbidden } from "./ops-forbidden"
+import { LoadError } from "@/components/dashboard/load-error"
 
 /** 「只看 token 有問題」存在網址；hydration 後才讀得到，之前是 null，清單先不載入 */
 function useTokenProblemFilter(): [boolean | null, (on: boolean) => void] {
@@ -62,7 +63,7 @@ export function OpsChannelList() {
   const [limiter] = useState(() => createLimiter(HEALTH_CONCURRENCY))
 
   if (isNotBotOwner(error)) return <OpsForbidden />
-  if (failed) return <p className="text-gray-500 dark:text-gray-400">無法載入頻道清單，請稍後重新整理頁面再試。</p>
+  if (failed) return <p className="text-gray-500 dark:text-gray-400"><LoadError error={error}>無法載入頻道清單，請稍後重新整理頁面再試。</LoadError></p>
   if (data === null) return <p className="text-gray-500 dark:text-gray-400">載入中…</p>
 
   const pages = totalPages(data.total, data.page_size)

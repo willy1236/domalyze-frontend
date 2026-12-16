@@ -14,6 +14,7 @@ import {
 import { useLoad } from "@/lib/use-load"
 import { useChannelError } from "./channel-access-guard"
 import { CommandForm } from "./command-form"
+import { LoadError } from "@/components/dashboard/load-error"
 
 interface RowsProps {
   commands: ChannelCommand[]
@@ -119,10 +120,12 @@ export function CommandList({ channelId, readOnly, onNotEnabled }: Props) {
       )}
       {error ? (
         <div className="border border-champagne/30 px-4 py-6 text-center">
-          <p className="mb-4 text-gray-500 dark:text-gray-400">無法載入，請稍後再試。</p>
-          <Button type="button" onClick={() => void reload()}>
-            重新載入
-          </Button>
+          <LoadError error={error}>
+            <p className="mb-4 text-gray-500 dark:text-gray-400">無法載入，請稍後再試。</p>
+            <Button type="button" onClick={() => void reload()}>
+              重新載入
+            </Button>
+          </LoadError>
         </div>
       ) : data === null ? (
         <div className="min-h-[10vh]" aria-busy="true" />

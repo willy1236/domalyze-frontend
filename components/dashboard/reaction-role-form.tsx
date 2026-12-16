@@ -2,7 +2,7 @@
 
 import { useEffect, useId, useMemo, useRef, useState, type ReactNode } from "react"
 import { Button, Input, Select } from "@/components/ui"
-import { DashboardApiError } from "@/lib/dashboard-api"
+import { DashboardApiError, FEATURE_NOT_CONFIGURED_TEXT, isFeatureNotConfigured } from "@/lib/dashboard-api"
 import { registerDraft } from "@/lib/dashboard-draft"
 import { useLoad } from "@/lib/use-load"
 import { charLength, emptyMessage, moveItem, readBackReasonText, type FieldError, type MessageContent } from "@/lib/dashboard-message"
@@ -48,6 +48,7 @@ import { LabelWithCount } from "./char-count"
 import { ConflictNotice } from "./conflict-notice"
 import { WarnIcon } from "./icons"
 import { MessageEditor } from "./message-editor"
+import { LoadError } from "@/components/dashboard/load-error"
 
 const labelClass = "block text-sm text-gray-600 dark:text-gray-400 mb-1"
 const muted = "text-gray-600 dark:text-gray-400"
@@ -95,7 +96,9 @@ function ExistingPicker({ guildId, channelId, picked, busy, onResolved }: Picker
     [guildId, channelId],
   )
   const { data: candidates, error: candidatesError } = useLoad(candidatesFetcher)
-  const listError = candidatesError ? (targetRejectText(candidatesError) ?? "無法載入這個頻道的訊息，請稍後再試。") : null
+  const listError = isFeatureNotConfigured(candidatesError)
+    ? FEATURE_NOT_CONFIGURED_TEXT
+    : candidatesError ? (targetRejectText(candidatesError) ?? "無法載入這個頻道的訊息，請稍後再試。") : null
   const [link, setLink] = useState("")
   const [problem, setProblem] = useState<string | null>(null)
   const [working, setWorking] = useState(false)
@@ -110,7 +113,7 @@ function ExistingPicker({ guildId, channelId, picked, busy, onResolved }: Picker
       if (known) setProblem(known)
       else if (!(e instanceof DashboardApiError && e.handled)) {
         console.error("resolve reaction role message failed", e)
-        setProblem("無法讀取這則訊息，請稍後再試。")
+        setProblem(isFeatureNotConfigured(e) ? FEATURE_NOT_CONFIGURED_TEXT : "無法讀取這則訊息，請稍後再試。")
       }
     } finally {
       setWorking(false)
@@ -341,8 +344,8 @@ function ButtonRow({ index, button, buttons, options, error, busy, onChange, onM
 /** 發新的反應身分組訊息，或編輯既有訊息的內容與按鈕。 */
 export function ReactionRoleForm({ guildId, message, restored, onClose, onSaved, onOpenExisting }: Props) {
   const [options, setOptions] = useState<ReactionRoleOptions | null>(null)
-  const [optionsError, setOptionsError] = useState(false)
-  const [loadError, setLoadError] = useState(false)
+  const [optionsError, setOptionsError] = useState<unknown>(null)
+  const [loadError, setLoadError] = useState<unknown>(null)
   const [ready, setReady] = useState(restored !== undefined || message === null)
 
   const [messageId, setMessageId] = useState<string | null>(restored ? restored.messageId : (message?.message_id ?? null))
@@ -372,7 +375,7 @@ export function ReactionRoleForm({ guildId, message, restored, onClose, onSaved,
       .catch((e) => {
         if (controller.signal.aborted) return
         console.error("load reaction role options failed", e)
-        setOptionsError(true)
+        setOptionsError(e)
       })
     return () => controller.abort()
   }, [guildId])
@@ -398,7 +401,7 @@ export function ReactionRoleForm({ guildId, message, restored, onClose, onSaved,
       .catch((e) => {
         if (controller.signal.aborted) return
         console.error("load reaction role detail failed", e)
-        setLoadError(true)
+        setLoadError(e)
       })
     return () => controller.abort()
     // 只在掛載時載入一次
@@ -555,9 +558,9 @@ export function ReactionRoleForm({ guildId, message, restored, onClose, onSaved,
         {title}
       </h3>
 
-      {optionsError && <p className="text-sm text-red-700 dark:text-red-300">無法載入頻道與身分組選項，請重新整理。</p>}
-      {loadError && <p className="text-sm text-red-700 dark:text-red-300">無法載入這則訊息，請關閉後重試。</p>}
-      {!ready && !loadError && <p className={muted}>載入中…</p>}
+      {optionsError !== null && <p className="text-sm text-red-700 dark:text-red-300"><LoadError error={optionsError}>無法載入頻道與身分組選項，請重新整理。</LoadError></p>}
+      {loadError !== null && <p className="text-sm text-red-700 dark:text-red-300"><LoadError error={loadError}>無法載入這則訊息，請關閉後重試。</LoadError></p>}
+      {!ready && loadError === null && <p className={muted}>載入中…</p>}
 
       {ready && (
         <>

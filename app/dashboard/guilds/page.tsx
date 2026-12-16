@@ -3,9 +3,10 @@
 import { useCallback, useEffect, useState } from "react"
 import Link from "next/link"
 import { LinkButton } from "@/components/ui"
-import { API_BASE, dashboardFetch } from "@/lib/dashboard-api"
+import { API_BASE, FEATURE_NOT_CONFIGURED_TEXT, dashboardFetch } from "@/lib/dashboard-api"
 import { permissionNotice } from "@/lib/dashboard-sections"
 import { useLoad } from "@/lib/use-load"
+import { LoadError } from "@/components/dashboard/load-error"
 
 interface GuildItem {
   id: string
@@ -19,6 +20,7 @@ interface GuildList {
 
 const NOTICES: Record<string, string> = {
   need_permissions: permissionNotice(),
+  feature_not_configured: FEATURE_NOT_CONFIGURED_TEXT,
   invite_pending: "星羽已加入伺服器，但清單還沒更新，請稍後重新整理頁面。",
 }
 
@@ -79,7 +81,7 @@ export default function GuildListPage() {
     (signal: AbortSignal) => dashboardFetch<GuildList>("/dashboard/guilds", {}, { signal }),
     [],
   )
-  const { data: list, failed } = useLoad(fetcher)
+  const { data: list, error, failed } = useLoad(fetcher)
 
   const isEmpty = list !== null && list.guilds.length === 0
 
@@ -101,7 +103,7 @@ export default function GuildListPage() {
       )}
 
       {failed && (
-        <p className="text-gray-500 dark:text-gray-400 mb-6">無法載入伺服器清單，請稍後重新整理頁面再試。</p>
+        <p className="text-gray-500 dark:text-gray-400 mb-6"><LoadError error={error}>無法載入伺服器清單，請稍後重新整理頁面再試。</LoadError></p>
       )}
 
       {list && !failed && list.guilds.length > 0 && (

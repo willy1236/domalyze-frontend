@@ -66,5 +66,5 @@ export function guildListRedirect(search: string): string | null {
 
 /** 回報「連結析域帳號」入口被按下（統計用）：不等回應，失敗也不影響開新分頁 */
 export function reportLinkClick(): void {
-  dashboardFetch("/dashboard/personal/link-click", { method: "POST" }, { sessionExpiredIsOk: true }).catch(() => {})
+  dashboardFetch("/dashboard/personal/link-click", { method: "POST" }, { sessionExpiredIsOk: true, silentFeatureNotConfigured: true }).catch(() => {})
 }

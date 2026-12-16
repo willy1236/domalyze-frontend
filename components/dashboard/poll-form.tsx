@@ -31,6 +31,7 @@ import type { ManagerRoleOption } from "@/lib/dashboard-tickets"
 import { CharCount, LabelWithCount } from "./char-count"
 import { WarnIcon } from "./icons"
 import { RoleMultiSelect } from "./role-multi-select"
+import { LoadError } from "@/components/dashboard/load-error"
 
 const labelClass = "block text-sm text-gray-600 dark:text-gray-400 mb-1"
 const checkClass = "flex items-center gap-2 text-sm"
@@ -78,7 +79,7 @@ interface OptionRow {
 export function PollForm({ guildId }: { guildId: string }) {
   const router = useRouter()
   const fetcher = useCallback((signal: AbortSignal) => fetchPollOptions(guildId, signal), [guildId])
-  const { data: options, failed: optionsFailed, reload } = useLoad(fetcher)
+  const { data: options, error: optionsLoadError, failed: optionsFailed, reload } = useLoad(fetcher)
 
   const [initial] = useState(emptyPollForm)
   const nextKey = useRef(initial.options.length)
@@ -142,11 +143,11 @@ export function PollForm({ guildId }: { guildId: string }) {
 
       {optionsFailed && (
         <p className="text-sm text-red-700 dark:text-red-300">
-          無法載入頻道與身分組，請
+          <LoadError error={optionsLoadError}>無法載入頻道與身分組，請
           <button type="button" className="underline mx-1" onClick={() => void reload()}>
             重試
           </button>
-          。
+          。</LoadError>
         </p>
       )}
 
