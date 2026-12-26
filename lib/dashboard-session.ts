@@ -30,11 +30,18 @@ interface StoredDraft {
 }
 
 const DRAFT_PREFIX = "dashboard:draft"
-/** 導向登入或登出前記下的帳號，回來時用來判斷是不是換了帳號 */
+/** 這個分頁上次打開後台時的帳號（sessionStorage），用來判斷是不是換了帳號 */
 const LAST_USER_KEY = "dashboard:last-user-id"
+/** 各分頁共用的帳號標記（localStorage）：最近一次向後端取得的帳號 ID */
+const MARKER_KEY = "dashboard:user-id"
+const VERIFY_TIMEOUT_MS = 5000
 
 const registry = new Map<string, Registration>()
 let userId: string | null = null
+/** 已確定換了帳號，正在整頁重新載入 */
+let leaving = false
+/** 標記寫不進去時會停在舊帳號，照它比對會不斷重新載入，所以整個不用 */
+let markerWorks = true
 
 const entryKeyOf = (guildId: string, form: DraftForm) => `${form}:${guildId}`
 const storageKey = (entryKey: string) => `${DRAFT_PREFIX}:${entryKey}`
@@ -44,61 +51,132 @@ export function sessionUserId(): string | null {
   return userId
 }
 
+/** 向後端取得登入帳號後呼叫，讓其他分頁知道現在是誰登入。 */
+export function markUser(id: string): void {
+  try {
+    localStorage.setItem(MARKER_KEY, id)
+  } catch {
+    markerWorks = false
+  }
+}
+
+function markedUser(): string | null {
+  try {
+    return markerWorks ? localStorage.getItem(MARKER_KEY) : null
+  } catch {
+    return null
+  }
+}
+
+/**
+ * 讀寫草稿或送出後台請求前呼叫。別的分頁已換成另一個帳號時，清掉所有草稿、整頁重新載入並回傳 true，
+ * 呼叫端不能再繼續。沒有標記（登出或 localStorage 不可用）當成沒換。
+ */
+export function leaveIfSwitched(): boolean {
+  const marked = markedUser()
+  if (!leaving && userId !== null && marked !== null && marked !== userId) leave()
+  return leaving
+}
+
+function leave(): void {
+  leaving = true
+  discardDrafts(null)
+  // 用 replace，按上一頁才不會回到這個已停用的頁面
+  window.location.replace("/dashboard")
+}
+
 export interface SessionHandlers {
-  /** 取得登入帳號；switched 表示和離開前不是同一個帳號，前一個帳號的草稿已清掉 */
+  /** 取得登入帳號；switched 表示這個分頁換了帳號，前一個帳號的草稿已清掉 */
   onUser: (user: DashboardUser, switched: boolean) => void
   onFailed: (error: unknown) => void
 }
 
-/** 後台打開時呼叫，用 fetchMe 向後端取得登入帳號；回傳停止的函式。 */
+/**
+ * 後台打開時呼叫，用 fetchMe 向後端取得登入帳號；回傳停止的函式。
+ * 之後別的分頁換了帳號，或切回分頁時查到不同帳號，就整頁重新載入成新帳號。
+ */
 export function watchSession(
   fetchMe: (options: DashboardFetchOptions) => Promise<DashboardUser>,
   { onUser, onFailed }: SessionHandlers,
 ): () => void {
   const controller = new AbortController()
-  fetchMe({ signal: controller.signal, silentSessionExpired: true })
+  const { signal } = controller
+  fetchMe({ signal, silentSessionExpired: true })
     .then((user) => {
-      userId = user.id
-      const last = takeLastUser()
-      const switched = last !== null && last !== user.id
+      if (signal.aborted) return
+      const id = idOf(user)
+      if (id === null) throw new Error("/dashboard/me 沒有帳號 ID")
+      userId = id
+      markUser(id)
+      const switched = replaceLastUser(id)
       if (switched) discardDrafts(null)
       onUser(user, switched)
     })
     .catch((error: unknown) => {
-      if (!controller.signal.aborted) onFailed(error)
+      if (!signal.aborted) onFailed(error)
     })
-  return () => controller.abort()
+
+  let checking = false
+  const verify = async () => {
+    // 切回分頁時 visibilitychange 與 focus 會接連發生，只查一次
+    if (checking || userId === null || document.visibilityState === "hidden" || leaveIfSwitched()) return
+    checking = true
+    try {
+      const id = idOf(await fetchMe({ signal: AbortSignal.timeout(VERIFY_TIMEOUT_MS), sessionExpiredIsOk: true }))
+      if (signal.aborted || id === null || id === userId) return
+      markUser(id)
+      if (!leaving) leave()
+    } catch (error) {
+      console.error("verify session failed", error)
+    } finally {
+      checking = false
+    }
+  }
+  // storage 事件只由別的分頁的寫入觸發
+  window.addEventListener("storage", leaveIfSwitched, { signal })
+  window.addEventListener("focus", verify, { signal })
+  document.addEventListener("visibilitychange", verify, { signal })
+
+  return () => {
+    controller.abort()
+    // 離開後台後不再認定是誰登入，其他頁面的請求不受標記影響
+    userId = null
+    leaving = false
+  }
 }
 
-function takeLastUser(): string | null {
+/** 登入已過期時 fetchMe 回傳 undefined */
+function idOf(user: DashboardUser | undefined): string | null {
+  return typeof user?.id === "string" && user.id !== "" ? user.id : null
+}
+
+/** 記下這個分頁目前的帳號，回傳是不是和上次不同 */
+function replaceLastUser(id: string): boolean {
   try {
     const last = sessionStorage.getItem(LAST_USER_KEY)
-    sessionStorage.removeItem(LAST_USER_KEY)
-    return last || null
+    sessionStorage.setItem(LAST_USER_KEY, id)
+    return last !== null && last !== id
   } catch {
     // sessionStorage 不可用時略過換帳號偵測
-    return null
+    return false
   }
 }
 
-function rememberUser(): void {
-  try {
-    if (userId) sessionStorage.setItem(LAST_USER_KEY, userId)
-  } catch {
-    // 同上
-  }
-}
-
-/** 導向登入頁前呼叫：存下已註冊的表單，並記下目前帳號。 */
-export function beforeLogin(): void {
+/** 導向登入頁前呼叫：存下已註冊的表單。回傳 false 表示已換帳號、正在重新載入，不能再導向。 */
+export function beforeLogin(): boolean {
+  if (leaveIfSwitched()) return false
   saveDrafts()
-  rememberUser()
+  return true
 }
 
-/** 登出成功後呼叫：之後可能換帳號登入，所以清掉所有草稿並記下目前帳號。 */
+/** 登出成功後呼叫：之後可能換帳號登入，所以清掉所有草稿與帳號標記。 */
 export function afterLogout(): void {
   discardDrafts(null)
-  rememberUser()
+  try {
+    localStorage.removeItem(MARKER_KEY)
+  } catch {
+    // localStorage 不可用時沒有標記可清
+  }
 }
 
 /**
@@ -125,6 +203,7 @@ export function consumeDraft<T = unknown>(
   guildId: string,
   form: DraftForm,
 ): { mode: DraftMode; state: T } | null {
+  if (leaveIfSwitched()) return null
   const key = storageKey(entryKeyOf(guildId, form))
   try {
     const raw = sessionStorage.getItem(key)

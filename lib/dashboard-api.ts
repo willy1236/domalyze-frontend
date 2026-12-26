@@ -2,7 +2,7 @@
 // 依回應的 `error` 碼分派，不依 HTTP 狀態碼；其他錯誤碼交給呼叫端處理。
 
 import { loginPageUrl } from "./dashboard-login"
-import { beforeLogin, discardDrafts } from "./dashboard-session"
+import { beforeLogin, discardDrafts, leaveIfSwitched } from "./dashboard-session"
 
 export const API_BASE = process.env.NEXT_PUBLIC_BASE_API_URL ?? ""
 
@@ -56,7 +56,7 @@ export function featureNotConfiguredText(error: unknown): string | null {
 
 /** 整頁導向登入頁。回傳永不 resolve 的 Promise，避免呼叫端在導向期間繼續執行。 */
 export function redirectToLogin(): Promise<never> {
-  beforeLogin()
+  if (!beforeLogin()) return new Promise<never>(() => {})
   const next = window.location.pathname + window.location.search
   window.location.href = loginPageUrl(next)
   return new Promise<never>(() => {})
@@ -120,6 +120,7 @@ export async function dashboardFetch<T = unknown>(
   init: DashboardInit = {},
   options: DashboardFetchOptions = {},
 ): Promise<T> {
+  if (leaveIfSwitched()) return new Promise<never>(() => {})
   const { json, headers, ...rest } = init
   const finalHeaders = new Headers(headers)
   let body: string | undefined
@@ -155,6 +156,8 @@ export async function dashboardFetch<T = unknown>(
   } catch {
     // 非 JSON 回應（例如路由不存在）
   }
+  // 等待回應時換了帳號：這個錯誤屬於新帳號的登入狀態，不提示也不導向
+  if (leaveIfSwitched()) return new Promise<never>(() => {})
   const code = typeof data?.error === "string" ? data.error : null
 
   switch (code) {

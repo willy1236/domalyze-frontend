@@ -27,6 +27,7 @@ function register(form: DraftForm, mode: "create" | "edit", state: unknown) {
 
 beforeEach(() => {
   sessionStorage.clear()
+  localStorage.clear()
 })
 
 afterEach(() => {

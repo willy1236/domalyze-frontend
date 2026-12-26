@@ -4,6 +4,7 @@ import { useEffect, useState } from "react"
 import Link from "next/link"
 import { UserAvatar } from "@/components/user-avatar"
 import { API_BASE } from "@/lib/dashboard-api"
+import { markUser } from "@/lib/dashboard-session"
 
 interface Me {
   name: string
@@ -19,8 +20,9 @@ export async function loadMe(signal: AbortSignal): Promise<Me | null> {
     const res = await fetch(`${API_BASE}/dashboard/me`, { credentials: "include", signal })
     if (!res.ok) return null
     const me: unknown = await res.json()
-    if (me && typeof me === "object" && "avatar_url" in me && "name" in me) return me as Me
-    return null
+    if (!me || typeof me !== "object" || !("avatar_url" in me && "name" in me)) return null
+    if ("id" in me && typeof me.id === "string" && me.id !== "") markUser(me.id)
+    return me as Me
   } catch {
     return null
   }
