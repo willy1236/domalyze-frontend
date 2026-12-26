@@ -4,7 +4,8 @@ import { useCallback, useEffect, useId, useRef, useState } from "react"
 import { useGuildSections } from "@/components/dashboard/guild-sections"
 import { MemberPicker, type PickedMember } from "@/components/dashboard/member-picker"
 import { Button, Input, Select, Textarea } from "@/components/ui"
-import { DashboardApiError, getDashboardUserId, featureNotConfiguredText } from "@/lib/dashboard-api"
+import { DashboardApiError, featureNotConfiguredText } from "@/lib/dashboard-api"
+import { sessionUserId } from "@/lib/dashboard-session"
 import { useLoad } from "@/lib/use-load"
 import {
   allowedKinds,
@@ -198,7 +199,7 @@ function PunishDialog({ guildId, kinds, open, onClose, onDone }: PunishDialogPro
   async function submit(e: React.FormEvent) {
     e.preventDefault()
     const current: PunishDraft = { ...draft, kind, userId: picked?.id ?? null }
-    const found = validatePunish(current, getDashboardUserId())
+    const found = validatePunish(current, sessionUserId())
     setErrors(found)
     if (Object.keys(found).length > 0) return
     setBusy(true)

@@ -1,9 +1,10 @@
 import { act, type ReactElement } from "react"
 import { createRoot, type Root } from "react-dom/client"
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
-import { dashboardFetch, setDashboardHooks, setDashboardUserId } from "@/lib/dashboard-api"
-import { createDraftHooks } from "@/lib/dashboard-draft"
+import { dashboardFetch } from "@/lib/dashboard-api"
+import { watchSession } from "@/lib/dashboard-session"
 import type { SettingsResponse } from "@/lib/dashboard-settings"
+import type { DashboardUser } from "@/lib/dashboard-user"
 import { AutoTimeoutForm } from "./auto-timeout-form"
 import { ChannelNotifySection } from "./channel-notify-section"
 import { CommunityNotifySection } from "./community-notify-section"
@@ -39,6 +40,7 @@ const RESPONSES: Record<string, unknown> = {
 
 let container: HTMLDivElement
 let root: Root | null = null
+let stopSession = () => {}
 let sessionExpired = false
 
 async function flush() {
@@ -57,8 +59,9 @@ function closePage() {
 async function openPage(form: DraftForm, guildId: string) {
   closePage()
   window.history.replaceState(null, "", `/dashboard/guilds/${guildId}${form.path}`)
-  setDashboardUserId(USER)
-  setDashboardHooks(createDraftHooks(USER))
+  stopSession()
+  stopSession = watchSession(async () => ({ id: USER }) as DashboardUser, { onUser: () => {}, onFailed: () => {} })
+  await flush()
   root = createRoot(container)
   await act(async () => root?.render(form.section(guildId)))
   await flush()
@@ -197,8 +200,7 @@ beforeEach(() => {
 afterEach(() => {
   closePage()
   container.remove()
-  setDashboardHooks({})
-  setDashboardUserId(null)
+  stopSession()
   window.history.replaceState(null, "", "/")
   vi.unstubAllGlobals()
   vi.restoreAllMocks()

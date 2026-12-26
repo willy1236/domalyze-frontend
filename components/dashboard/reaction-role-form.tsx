@@ -3,7 +3,7 @@
 import { useEffect, useId, useMemo, useRef, useState, type ReactNode } from "react"
 import { Button, Input, Select } from "@/components/ui"
 import { DashboardApiError, FEATURE_NOT_CONFIGURED_TEXT, isFeatureNotConfigured, featureNotConfiguredText } from "@/lib/dashboard-api"
-import { registerDraft } from "@/lib/dashboard-draft"
+import { registerDraft } from "@/lib/dashboard-session"
 import { useLoad } from "@/lib/use-load"
 import { charLength, emptyMessage, moveItem, readBackReasonText, type FieldError, type MessageContent } from "@/lib/dashboard-message"
 import {

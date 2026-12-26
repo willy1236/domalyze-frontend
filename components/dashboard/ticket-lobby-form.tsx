@@ -3,7 +3,7 @@
 import { useEffect, useId, useRef, useState, type ReactNode } from "react"
 import { Button, Input, Select } from "@/components/ui"
 import { DashboardApiError, featureNotConfiguredText } from "@/lib/dashboard-api"
-import { registerDraft } from "@/lib/dashboard-draft"
+import { registerDraft } from "@/lib/dashboard-session"
 import { charLength, type FieldError, type MessageContent } from "@/lib/dashboard-message"
 import { UNICODE_EMOJIS } from "@/lib/dashboard-reaction-roles"
 import {

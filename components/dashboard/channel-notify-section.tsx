@@ -3,7 +3,7 @@
 import { useState, type ReactNode } from "react"
 import { Button, Select } from "@/components/ui"
 import { CHANNEL_NOTIFY_TYPES, type ChannelNotifyType, type ChannelNotifyValues } from "@/lib/dashboard-channel-notifies"
-import { consumeDraft } from "@/lib/dashboard-draft"
+import { consumeDraft } from "@/lib/dashboard-session"
 import type { NotifyItem } from "@/lib/dashboard-notifies"
 import { ChannelNotifyForm, type ChannelFormDraft } from "./channel-notify-form"
 import { NotifyRow } from "./notify-item"

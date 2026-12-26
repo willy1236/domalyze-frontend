@@ -2,7 +2,7 @@
 
 import { useState, type ReactNode } from "react"
 import { Button } from "@/components/ui"
-import { consumeDraft } from "@/lib/dashboard-draft"
+import { consumeDraft } from "@/lib/dashboard-session"
 import type { NotifyItem } from "@/lib/dashboard-notifies"
 import {
   CommunityNotifyForm,

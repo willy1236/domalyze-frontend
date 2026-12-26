@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from "react"
 import { Button, Input, Select } from "@/components/ui"
 import { DashboardApiError, featureNotConfiguredText } from "@/lib/dashboard-api"
-import { registerDraft } from "@/lib/dashboard-draft"
+import { registerDraft } from "@/lib/dashboard-session"
 import {
   MAX_ROOM_NAME,
   deleteLobby,

@@ -3,7 +3,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest"
 import type { SettingsResponse } from "@/lib/dashboard-settings"
 
 const draft = vi.hoisted(() => ({ stored: null as unknown, consumed: [] as string[][] }))
-vi.mock("@/lib/dashboard-draft", () => ({
+vi.mock("@/lib/dashboard-session", () => ({
   consumeDraft: (guildId: string, form: string) => {
     draft.consumed.push([guildId, form])
     return draft.stored

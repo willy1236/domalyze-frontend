@@ -22,7 +22,7 @@ import {
   type ResolvedAccount,
   type SaveResult,
 } from "@/lib/dashboard-community-notifies"
-import { registerDraft } from "@/lib/dashboard-draft"
+import { registerDraft } from "@/lib/dashboard-session"
 import { useNotifyOptions } from "@/lib/dashboard-options"
 import { useNotifyPreview } from "@/lib/dashboard-preview"
 import type { NotifyItem } from "@/lib/dashboard-notifies"

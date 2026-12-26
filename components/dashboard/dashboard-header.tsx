@@ -5,7 +5,8 @@ import Link from "next/link"
 import { usePathname } from "next/navigation"
 import { Button } from "@/components/ui"
 import { UserAvatar } from "@/components/user-avatar"
-import { DashboardApiError, LAST_USER_KEY, dashboardFetch, discardDrafts } from "@/lib/dashboard-api"
+import { DashboardApiError, dashboardFetch } from "@/lib/dashboard-api"
+import { afterLogout } from "@/lib/dashboard-session"
 import { type DashboardUser, dashboardNav } from "@/lib/dashboard-user"
 
 export type { DashboardUser }
@@ -18,13 +19,7 @@ export function DashboardHeader({ user }: { user: DashboardUser }) {
     setBusy(true)
     try {
       await dashboardFetch("/dashboard/logout", { method: "POST" }, { sessionExpiredIsOk: true, alertFeatureNotConfigured: true })
-      // 登出後可能換帳號登入：丟棄殘留暫存，並記下這個帳號供回來時比對
-      discardDrafts()
-      try {
-        sessionStorage.setItem(LAST_USER_KEY, user.id)
-      } catch {
-        // sessionStorage 不可用時略過換帳號偵測
-      }
+      afterLogout()
       // 整頁重新載入，清掉登入期間留在記憶體的狀態
       // eslint-disable-next-line @next/next/no-location-assign-relative-destination
       window.location.href = "/"

@@ -11,7 +11,7 @@ import {
   parseSaveProblem,
   saveChannelNotify,
 } from "@/lib/dashboard-channel-notifies"
-import { registerDraft } from "@/lib/dashboard-draft"
+import { registerDraft } from "@/lib/dashboard-session"
 import { useNotifyOptions } from "@/lib/dashboard-options"
 import { useNotifyPreview } from "@/lib/dashboard-preview"
 import { ChannelSelect } from "./channel-select"

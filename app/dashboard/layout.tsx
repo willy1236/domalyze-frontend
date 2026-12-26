@@ -4,9 +4,9 @@ import { useEffect, useState } from "react"
 import { usePathname, useRouter } from "next/navigation"
 import { Button } from "@/components/ui"
 import { DashboardHeader, type DashboardUser } from "@/components/dashboard/dashboard-header"
-import { LAST_USER_KEY, dashboardFetch, discardDrafts, setDashboardHooks, setDashboardUserId } from "@/lib/dashboard-api"
-import { createDraftHooks } from "@/lib/dashboard-draft"
+import { dashboardFetch } from "@/lib/dashboard-api"
 import { forgetNext } from "@/lib/dashboard-login"
+import { watchSession } from "@/lib/dashboard-session"
 import { DashboardUserContext } from "@/lib/dashboard-user"
 import { LoadError } from "@/components/dashboard/load-error"
 
@@ -18,34 +18,19 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
   const [error, setError] = useState<unknown>(null)
 
   useEffect(() => {
-    const controller = new AbortController()
-    dashboardFetch<DashboardUser>("/dashboard/me", {}, { signal: controller.signal, silentSessionExpired: true })
-      .then((me) => {
-        setDashboardUserId(me.id)
+    return watchSession((options) => dashboardFetch<DashboardUser>("/dashboard/me", {}, options), {
+      onUser: (me, switched) => {
         // 已登入：析域登入前記下的要回去的頁面用不到了
         forgetNext()
-        setDashboardHooks(createDraftHooks(me.id))
-        let switched = false
-        try {
-          const last = sessionStorage.getItem(LAST_USER_KEY)
-          sessionStorage.removeItem(LAST_USER_KEY)
-          if (last && last !== me.id) {
-            discardDrafts()
-            switched = true
-          }
-        } catch {
-          // sessionStorage 不可用時略過換帳號偵測
-        }
         setUser(me)
         if (switched && pathname !== "/dashboard") router.replace("/dashboard")
-      })
-      .catch((e) => {
-        if (controller.signal.aborted) return
+      },
+      onFailed: (e) => {
         console.error("load /dashboard/me failed", e)
         setFailed(true)
         setError(e)
-      })
-    return () => controller.abort()
+      },
+    })
     // 只在掛載時載入一次；pathname 變動不重新驗證
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])

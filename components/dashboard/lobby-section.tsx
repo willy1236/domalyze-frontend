@@ -3,7 +3,7 @@
 import { useCallback, useState } from "react"
 import { Button } from "@/components/ui"
 import { DashboardApiError } from "@/lib/dashboard-api"
-import { consumeDraft } from "@/lib/dashboard-draft"
+import { consumeDraft } from "@/lib/dashboard-session"
 import { useLoad } from "@/lib/use-load"
 import {
   DEFAULT_ROOM_NAME_HINT,

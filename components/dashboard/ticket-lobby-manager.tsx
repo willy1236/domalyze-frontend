@@ -2,7 +2,7 @@
 
 import { useState } from "react"
 import { Button } from "@/components/ui"
-import { consumeDraft } from "@/lib/dashboard-draft"
+import { consumeDraft } from "@/lib/dashboard-session"
 import type { LobbyFormDraft } from "@/lib/dashboard-tickets"
 import { TicketLobbyForm } from "./ticket-lobby-form"
 import { TicketLobbyRemoveButton } from "./ticket-lobby-remove-button"

@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from "react"
 import { Button, Input, Select } from "@/components/ui"
 import { DashboardApiError, featureNotConfiguredText } from "@/lib/dashboard-api"
-import { consumeDraft, registerDraft } from "@/lib/dashboard-draft"
+import { consumeDraft, registerDraft } from "@/lib/dashboard-session"
 import { formatDuration } from "@/lib/dashboard-warnings"
 import {
   AUTO_TIMEOUT_TIMES_RANGE,

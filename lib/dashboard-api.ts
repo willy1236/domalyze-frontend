@@ -2,34 +2,9 @@
 // 依回應的 `error` 碼分派，不依 HTTP 狀態碼；其他錯誤碼交給呼叫端處理。
 
 import { loginPageUrl } from "./dashboard-login"
+import { beforeLogin, discardDrafts } from "./dashboard-session"
 
 export const API_BASE = process.env.NEXT_PUBLIC_BASE_API_URL ?? ""
-
-/** 換帳號偵測用：導向登入前存下目前的主身分 key（/dashboard/me 的 id） */
-export const LAST_USER_KEY = "dashboard:last-user-id"
-
-/** T-04 的暫存介面與換帳號偵測共用的 sessionStorage 前綴 */
-export const DRAFT_PREFIX = "dashboard:draft"
-
-/** 丟棄所有表單暫存（換帳號、登出時用） */
-export function discardDrafts(): void {
-  try {
-    const keys: string[] = []
-    for (let i = 0; i < sessionStorage.length; i++) {
-      const k = sessionStorage.key(i)
-      if (k && k.startsWith(DRAFT_PREFIX)) keys.push(k)
-    }
-    keys.forEach((k) => sessionStorage.removeItem(k))
-  } catch {
-    // sessionStorage 不可用時略過
-  }
-}
-
-export interface DashboardHooks {
-  beforeLoginRedirect?: () => void
-  /** guildId 是被拒絕的請求所屬的伺服器；不屬於任何伺服器時為 null */
-  onNoPermission?: (guildId: string | null) => void
-}
 
 export interface DashboardFetchOptions {
   timeoutMs?: number
@@ -79,35 +54,9 @@ export function featureNotConfiguredText(error: unknown): string | null {
   return isFeatureNotConfigured(error) ? FEATURE_NOT_CONFIGURED_TEXT : null
 }
 
-let hooks: DashboardHooks = {}
-let currentUserId: string | null = null
-
-export function setDashboardHooks(next: DashboardHooks): void {
-  hooks = { ...next }
-}
-
-/** 目前登入的主身分 key（/dashboard/me 的 id）；尚未取得為 null */
-export function getDashboardUserId(): string | null {
-  return currentUserId
-}
-
-/** layout 取得 /dashboard/me 後呼叫，讓導向登入前能記下目前帳號 */
-export function setDashboardUserId(id: string | null): void {
-  currentUserId = id
-}
-
 /** 整頁導向登入頁。回傳永不 resolve 的 Promise，避免呼叫端在導向期間繼續執行。 */
 export function redirectToLogin(): Promise<never> {
-  try {
-    hooks.beforeLoginRedirect?.()
-  } catch (e) {
-    console.error("beforeLoginRedirect failed", e)
-  }
-  try {
-    if (currentUserId) sessionStorage.setItem(LAST_USER_KEY, currentUserId)
-  } catch {
-    // sessionStorage 不可用時略過，只是少了換帳號偵測
-  }
+  beforeLogin()
   const next = window.location.pathname + window.location.search
   window.location.href = loginPageUrl(next)
   return new Promise<never>(() => {})
@@ -214,11 +163,7 @@ export async function dashboardFetch<T = unknown>(
       if (!options.silentSessionExpired) window.alert("登入已過期，請重新登入。")
       return redirectToLogin()
     case "no_permission":
-      try {
-        hooks.onNoPermission?.(guildIdOf(path))
-      } catch (e) {
-        console.error("onNoPermission failed", e)
-      }
+      discardDrafts(guildIdOf(path))
       window.alert("你沒有這個伺服器的管理權限。")
       return redirectToDashboard()
     case "discord_required": {
