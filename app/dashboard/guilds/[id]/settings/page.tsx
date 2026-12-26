@@ -2,6 +2,7 @@
 
 import { useParams } from "next/navigation"
 import { AutoTimeoutForm } from "@/components/dashboard/auto-timeout-form"
+import { DraftGate } from "@/components/dashboard/draft-gate"
 import { SectionGuard } from "@/components/dashboard/section-guard"
 import { autoTimeoutValues } from "@/lib/dashboard-settings"
 import { SettingsSection } from "@/components/dashboard/settings-section"
@@ -14,7 +15,9 @@ export default function SettingsPage() {
         <SettingsSection
           guildId={id}
           extra={(settings, update) => (
-            <AutoTimeoutForm key={JSON.stringify(autoTimeoutValues(settings))} guildId={id} settings={settings} onSaved={update} />
+            <DraftGate guildId={id}>
+              <AutoTimeoutForm key={JSON.stringify(autoTimeoutValues(settings))} guildId={id} settings={settings} onSaved={update} />
+            </DraftGate>
           )}
         />
       </div>
