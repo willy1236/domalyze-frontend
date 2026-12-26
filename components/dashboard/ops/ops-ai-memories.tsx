@@ -20,8 +20,8 @@ import { LoadError } from "@/components/dashboard/load-error"
 
 const muted = "text-gray-600 dark:text-gray-400"
 const danger = "text-red-600 dark:text-red-400"
-const th = "px-3 py-2 font-normal text-left"
-const td = "px-3 py-2 align-top"
+const th = "px-2 sm:px-3 py-2 font-normal text-left"
+const td = "px-2 sm:px-3 py-2 align-top"
 
 function Member({ userId }: { userId: string }) {
   const fetcher = useCallback((signal: AbortSignal) => fetchAiMemories(userId, signal), [userId])
@@ -85,10 +85,11 @@ function Member({ userId }: { userId: string }) {
                 {data.memories.map((memory) => (
                   <tr key={memory.id} className="border-t border-champagne/20">
                     <td className={`${td} tabular-nums`}>{new Date(memory.created_at).toLocaleString("zh-TW")}</td>
-                    <td className={`${td} break-all`} title={memory.source_guild_id}>
-                      {memory.source_guild_name ?? memory.source_guild_id}
+                    <td className={td} title={memory.source_guild_id}>
+                      {/* 寬度定在內層：表格窄的時候不會把這欄擠成一字一行 */}
+                      <div className="w-max max-w-18 sm:max-w-40 break-words">{memory.source_guild_name ?? memory.source_guild_id}</div>
                     </td>
-                    <td className={`${td} min-w-40 whitespace-pre-wrap break-words`}>{memory.content}</td>
+                    <td className={`${td} min-w-20 sm:min-w-40 whitespace-pre-wrap break-words`}>{memory.content}</td>
                     <td className={`${td} whitespace-nowrap text-right`}>
                       <DeleteButton
                         label="刪除"
