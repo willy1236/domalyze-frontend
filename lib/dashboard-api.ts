@@ -27,7 +27,8 @@ export function discardDrafts(): void {
 
 export interface DashboardHooks {
   beforeLoginRedirect?: () => void
-  onNoPermission?: () => void
+  /** guildId 是被拒絕的請求所屬的伺服器；不屬於任何伺服器時為 null */
+  onNoPermission?: (guildId: string | null) => void
 }
 
 export interface DashboardFetchOptions {
@@ -148,6 +149,11 @@ function mergeSignals(
   }
 }
 
+/** API 路徑所屬的伺服器 */
+function guildIdOf(path: string): string | null {
+  return /^\/dashboard\/(?:guilds|personal\/voice-ranking)\/(\d+)(?=[/?]|$)/.exec(path)?.[1] ?? null
+}
+
 type DashboardInit = Omit<RequestInit, "signal" | "credentials" | "body"> & { json?: unknown }
 
 export async function dashboardFetch(
@@ -209,7 +215,7 @@ export async function dashboardFetch<T = unknown>(
       return redirectToLogin()
     case "no_permission":
       try {
-        hooks.onNoPermission?.()
+        hooks.onNoPermission?.(guildIdOf(path))
       } catch (e) {
         console.error("onNoPermission failed", e)
       }

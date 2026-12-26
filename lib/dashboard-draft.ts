@@ -7,13 +7,16 @@ import { DRAFT_PREFIX, discardDrafts, type DashboardHooks } from "./dashboard-ap
 export type DraftMode = "create" | "edit"
 
 /** 使用暫存的表單，全部屬於伺服器；同一種表單在一個伺服器同時只會開一個 */
-export type DraftForm =
-  | "channel-notify"
-  | "community-notify"
-  | "dynamic-voice:lobby"
-  | "reaction-roles:form"
-  | "tickets:form"
-  | "settings:auto-timeout"
+const DRAFT_FORMS = [
+  "channel-notify",
+  "community-notify",
+  "dynamic-voice:lobby",
+  "reaction-roles:form",
+  "tickets:form",
+  "settings:auto-timeout",
+] as const
+
+export type DraftForm = (typeof DRAFT_FORMS)[number]
 
 interface Registration {
   mode: DraftMode
@@ -82,11 +85,19 @@ function saveRegistered(): void {
   }
 }
 
-/** 給 setDashboardHooks 的掛勾：導向登入前存下已註冊的表單；沒有權限時清掉暫存。 */
+function discardGuildDrafts(guildId: string): void {
+  try {
+    for (const form of DRAFT_FORMS) sessionStorage.removeItem(storageKey(entryKeyOf(guildId, form)))
+  } catch {
+    // sessionStorage 不可用時略過
+  }
+}
+
+/** 給 setDashboardHooks 的掛勾：導向登入前存下已註冊的表單；沒有權限時清掉該伺服器的暫存，不屬於伺服器的請求則全部清掉。 */
 export function createDraftHooks(userId: string): DashboardHooks {
   draftUserId = userId
   return {
     beforeLoginRedirect: saveRegistered,
-    onNoPermission: discardDrafts,
+    onNoPermission: (guildId) => (guildId === null ? discardDrafts() : discardGuildDrafts(guildId)),
   }
 }

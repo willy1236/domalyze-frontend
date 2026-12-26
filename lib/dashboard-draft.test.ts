@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
-import { DRAFT_PREFIX, redirectToLogin, setDashboardHooks, setDashboardUserId } from "./dashboard-api"
+import { DRAFT_PREFIX, dashboardFetch, redirectToLogin, setDashboardHooks, setDashboardUserId } from "./dashboard-api"
 import { consumeDraft, createDraftHooks, registerDraft, type DraftForm } from "./dashboard-draft"
 
 const GUILD = "111"
@@ -20,6 +20,7 @@ afterEach(() => {
   unregister = []
   setDashboardHooks({})
   setDashboardUserId(null)
+  vi.unstubAllGlobals()
   vi.restoreAllMocks()
 })
 
@@ -65,7 +66,7 @@ describe("表單暫存", () => {
     sessionStorage.setItem(`${DRAFT_PREFIX}:channel-notify`, JSON.stringify(old))
 
     expect(consumeDraft(GUILD, "channel-notify")).toBeNull()
-    hooks.onNoPermission?.()
+    hooks.onNoPermission?.(null)
     expect(sessionStorage.length).toBe(0)
   })
 
@@ -86,10 +87,47 @@ describe("表單暫存", () => {
     hooks.beforeLoginRedirect?.()
     expect(sessionStorage.length).toBe(1)
 
-    hooks.onNoPermission?.()
+    hooks.onNoPermission?.(GUILD)
 
     expect(consumeDraft(GUILD, "channel-notify")).toBeNull()
     expect(sessionStorage.length).toBe(0)
+  })
+
+  describe("請求收到 no_permission", () => {
+    async function denied(path: string) {
+      const hooks = createDraftHooks("u1")
+      setDashboardHooks(hooks)
+      register("channel-notify", "edit", { v: "a" })
+      unregister.push(registerDraft(OTHER_GUILD, "channel-notify", "edit", () => ({ v: "b" })))
+      unregister.push(registerDraft(OTHER_GUILD, "tickets:form", "edit", () => ({ v: "b" })))
+      hooks.beforeLoginRedirect?.()
+      vi.stubGlobal("fetch", vi.fn(async () => Response.json({ error: "no_permission" }, { status: 403 })))
+      vi.stubGlobal("alert", vi.fn())
+      // jsdom 不支援導向，會對 console.error 報 not implemented
+      vi.spyOn(console, "error").mockImplementation(() => {})
+
+      void dashboardFetch(path)
+      await vi.waitFor(() => expect(window.alert).toHaveBeenCalled())
+    }
+
+    it.each([
+      `/dashboard/guilds/${OTHER_GUILD}/dynamic-voice`,
+      `/dashboard/guilds/${OTHER_GUILD}?x=1`,
+      `/dashboard/personal/voice-ranking/${OTHER_GUILD}?days=7`,
+    ])("%s 只清掉那個伺服器的暫存", async (path) => {
+      await denied(path)
+
+      expect(consumeDraft(GUILD, "channel-notify")?.state).toEqual({ v: "a" })
+      expect(consumeDraft(OTHER_GUILD, "channel-notify")).toBeNull()
+      expect(consumeDraft(OTHER_GUILD, "tickets:form")).toBeNull()
+      expect(sessionStorage.length).toBe(0)
+    })
+
+    it.each(["/dashboard/guilds", "/dashboard/me"])("%s 不屬於任何伺服器，全部清掉", async (path) => {
+      await denied(path)
+
+      expect(sessionStorage.length).toBe(0)
+    })
   })
 
   it("取消註冊的表單不會被存下", () => {
