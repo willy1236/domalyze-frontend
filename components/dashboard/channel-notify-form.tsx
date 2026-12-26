@@ -31,9 +31,6 @@ export interface ChannelFormDraft {
   message: string
 }
 
-/** 所有頻道通知表單共用同一個暫存鍵：同時只會開一個表單 */
-export const CHANNEL_DRAFT_KEY = "channel-notify"
-
 interface Props {
   guildId: string
   type: ChannelNotifyType
@@ -82,7 +79,10 @@ export function ChannelNotifyForm({ guildId, type, original, restored, onClose, 
   useEffect(() => {
     stateRef.current = { typeKey: type.key, original: base, channelId, roleId, message }
   })
-  useEffect(() => registerDraft(CHANNEL_DRAFT_KEY, base === null ? "create" : "edit", () => stateRef.current), [base])
+  useEffect(
+    () => registerDraft(guildId, "channel-notify", base === null ? "create" : "edit", () => stateRef.current),
+    [guildId, base],
+  )
 
   const currentValues = (): ChannelNotifyValues => {
     const v: ChannelNotifyValues = { channel_id: channelId }

@@ -30,8 +30,6 @@ export interface LobbyFormDraft {
   template: string
 }
 
-export const LOBBY_DRAFT_KEY = "dynamic-voice:lobby"
-
 interface Props {
   guildId: string
   /** 打開表單時的設定；null 表示新增（沒有設定） */
@@ -89,7 +87,10 @@ export function LobbyForm({ guildId, lobby, restored, onClose, onSaved, onRemove
   useEffect(() => {
     stateRef.current = { original: base, channelId, template }
   })
-  useEffect(() => registerDraft(LOBBY_DRAFT_KEY, base === null ? "create" : "edit", () => stateRef.current), [base])
+  useEffect(
+    () => registerDraft(guildId, "dynamic-voice:lobby", base === null ? "create" : "edit", () => stateRef.current),
+    [guildId, base],
+  )
 
   const selected = options?.channels.find((c) => c.id === channelId) ?? null
   const tooLong = templateTooLong(template)

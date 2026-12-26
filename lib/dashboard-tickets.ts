@@ -236,8 +236,6 @@ export interface LobbyFormDraft {
   messageInvalid?: boolean
 }
 
-export const TICKET_DRAFT_KEY = "tickets:form"
-
 const base = (guildId: string) => `/dashboard/guilds/${encodeURIComponent(guildId)}/tickets`
 const lobbyPath = (guildId: string, channelId: string) => `${base(guildId)}/lobbies/${encodeURIComponent(channelId)}`
 

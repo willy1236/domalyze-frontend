@@ -5,7 +5,6 @@ import { Button } from "@/components/ui"
 import { consumeDraft } from "@/lib/dashboard-draft"
 import type { NotifyItem } from "@/lib/dashboard-notifies"
 import {
-  COMMUNITY_DRAFT_KEY,
   CommunityNotifyForm,
   editCommunityDraft,
   newCommunityDraft,
@@ -15,8 +14,8 @@ import { NotifyRow } from "./notify-item"
 import { TestNotifyButton } from "./test-notify-button"
 
 /** session 過期重新登入回來時，還原導向前未送出的新增流程或編輯表單 */
-function restoreForm(): CommunityFormDraft | null {
-  return consumeDraft<CommunityFormDraft>(COMMUNITY_DRAFT_KEY)?.state ?? null
+function restoreForm(guildId: string): CommunityFormDraft | null {
+  return consumeDraft<CommunityFormDraft>(guildId, "community-notify")?.state ?? null
 }
 
 /** 同一個帳號的推播收在一起，一個帳號的開台、影片、剪輯不必重複寫帳號 */
@@ -48,7 +47,7 @@ interface Props {
 
 export function CommunityNotifySection({ guildId, items, onChanged, headerActions }: Props) {
   const groups = groupByAccount(items)
-  const [form, setForm] = useState<CommunityFormDraft | null>(restoreForm)
+  const [form, setForm] = useState<CommunityFormDraft | null>(() => restoreForm(guildId))
   const [formId, setFormId] = useState(0)
   const open = (draft: CommunityFormDraft) => {
     // 同時只開一個表單：換掉前先確認，免得不小心丟掉未存的輸入

@@ -2,16 +2,16 @@ import { renderToStaticMarkup } from "react-dom/server"
 import { beforeEach, describe, expect, it, vi } from "vitest"
 import type { SettingsResponse } from "@/lib/dashboard-settings"
 
-const draft = vi.hoisted(() => ({ stored: null as unknown, consumed: [] as string[] }))
+const draft = vi.hoisted(() => ({ stored: null as unknown, consumed: [] as string[][] }))
 vi.mock("@/lib/dashboard-draft", () => ({
-  consumeDraft: (key: string) => {
-    draft.consumed.push(key)
+  consumeDraft: (guildId: string, form: string) => {
+    draft.consumed.push([guildId, form])
     return draft.stored
   },
   registerDraft: () => () => {},
 }))
 
-import { AutoTimeoutForm, autoTimeoutDraftKey } from "./auto-timeout-form"
+import { AutoTimeoutForm } from "./auto-timeout-form"
 
 beforeEach(() => {
   draft.stored = null
@@ -28,7 +28,8 @@ const settings = (over: Partial<SettingsResponse> = {}): SettingsResponse => ({
   ...over,
 })
 
-const render = (s: SettingsResponse) => renderToStaticMarkup(<AutoTimeoutForm guildId="1" settings={s} onSaved={() => {}} />)
+const render = (s: SettingsResponse, guildId = "1") =>
+  renderToStaticMarkup(<AutoTimeoutForm guildId={guildId} settings={s} onSaved={() => {}} />)
 
 describe("AutoTimeoutForm", () => {
   it("帶入目前的次數與時長（取能整除的單位）", () => {
@@ -55,9 +56,12 @@ describe("AutoTimeoutForm", () => {
   })
 
   it("暫存以伺服器區分", () => {
-    render(settings())
-    expect(draft.consumed).toEqual([autoTimeoutDraftKey("1")])
-    expect(autoTimeoutDraftKey("1")).not.toBe(autoTimeoutDraftKey("2"))
+    render(settings(), "1")
+    render(settings(), "2")
+    expect(draft.consumed).toEqual([
+      ["1", "settings:auto-timeout"],
+      ["2", "settings:auto-timeout"],
+    ])
   })
 
   it("從暫存還原未送出的輸入", () => {

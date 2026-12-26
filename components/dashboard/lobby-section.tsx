@@ -14,7 +14,7 @@ import {
   type Lobby,
 } from "@/lib/dashboard-dynamic-voice"
 import { HashIcon, WarnIcon } from "./icons"
-import { LOBBY_DRAFT_KEY, LobbyForm, type LobbyFormDraft } from "./lobby-form"
+import { LobbyForm, type LobbyFormDraft } from "./lobby-form"
 import { LoadError } from "@/components/dashboard/load-error"
 
 const muted = "text-gray-600 dark:text-gray-400"
@@ -105,8 +105,8 @@ interface OpenForm {
 }
 
 /** session 過期重新登入回來時，還原導向前未送出的表單 */
-function restoreForm(): OpenForm | null {
-  const draft = consumeDraft<LobbyFormDraft>(LOBBY_DRAFT_KEY)
+function restoreForm(guildId: string): OpenForm | null {
+  const draft = consumeDraft<LobbyFormDraft>(guildId, "dynamic-voice:lobby")
   return draft ? { restored: draft.state } : null
 }
 
@@ -114,7 +114,7 @@ function restoreForm(): OpenForm | null {
 export function LobbySection({ guildId }: { guildId: string }) {
   const fetcher = useCallback((signal: AbortSignal) => fetchLobby(guildId, signal), [guildId])
   const { data, setData, error, failed, reload: load } = useLoad(fetcher)
-  const [form, setForm] = useState<OpenForm | null>(restoreForm)
+  const [form, setForm] = useState<OpenForm | null>(() => restoreForm(guildId))
   const [formId, setFormId] = useState(0)
   const [removing, setRemoving] = useState(false)
 

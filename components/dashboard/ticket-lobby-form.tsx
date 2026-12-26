@@ -11,7 +11,6 @@ import {
   MAX_BUTTON_LABEL,
   MAX_PREFIX,
   normalizePrefix,
-  TICKET_DRAFT_KEY,
   createLobby,
   emojiText,
   fetchLobbyDetail,
@@ -205,7 +204,10 @@ export function TicketLobbyForm({ guildId, lobby, restored, onClose, onSaved }: 
     stateRef.current = draft()
   })
   const mode = lobbyId === null ? "create" : "edit"
-  useEffect(() => (ready && !result ? registerDraft(TICKET_DRAFT_KEY, mode, () => stateRef.current) : undefined), [mode, ready, result])
+  useEffect(
+    () => (ready && !result ? registerDraft(guildId, "tickets:form", mode, () => stateRef.current) : undefined),
+    [guildId, mode, ready, result],
+  )
 
   const isCreate = lobbyId === null
   const needsChannel = isCreate || channelInvalid

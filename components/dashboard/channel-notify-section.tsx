@@ -5,7 +5,7 @@ import { Button, Select } from "@/components/ui"
 import { CHANNEL_NOTIFY_TYPES, type ChannelNotifyType, type ChannelNotifyValues } from "@/lib/dashboard-channel-notifies"
 import { consumeDraft } from "@/lib/dashboard-draft"
 import type { NotifyItem } from "@/lib/dashboard-notifies"
-import { CHANNEL_DRAFT_KEY, ChannelNotifyForm, type ChannelFormDraft } from "./channel-notify-form"
+import { ChannelNotifyForm, type ChannelFormDraft } from "./channel-notify-form"
 import { NotifyRow } from "./notify-item"
 import { TestNotifyButton } from "./test-notify-button"
 
@@ -24,8 +24,8 @@ interface Props {
 }
 
 /** session 過期重新登入回來時，還原導向前未送出的表單 */
-function restoreForm(): OpenForm | null {
-  const draft = consumeDraft<ChannelFormDraft>(CHANNEL_DRAFT_KEY)
+function restoreForm(guildId: string): OpenForm | null {
+  const draft = consumeDraft<ChannelFormDraft>(guildId, "channel-notify")
   if (!draft) return null
   const type = CHANNEL_NOTIFY_TYPES.find((t) => t.key === draft.state.typeKey)
   if (!type) return null
@@ -33,7 +33,7 @@ function restoreForm(): OpenForm | null {
 }
 
 export function ChannelNotifySection({ guildId, items, onChanged, headerActions }: Props) {
-  const [form, setForm] = useState<OpenForm | null>(restoreForm)
+  const [form, setForm] = useState<OpenForm | null>(() => restoreForm(guildId))
   const [formId, setFormId] = useState(0)
 
   const open = (type: ChannelNotifyType, original: ChannelNotifyValues | null) => {

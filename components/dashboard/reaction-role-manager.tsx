@@ -4,7 +4,6 @@ import { useState } from "react"
 import { Button } from "@/components/ui"
 import { consumeDraft } from "@/lib/dashboard-draft"
 import {
-  REACTION_ROLE_DRAFT_KEY,
   type ReactionRoleFormDraft,
   type ReactionRoleMessage,
 } from "@/lib/dashboard-reaction-roles"
@@ -19,8 +18,8 @@ interface OpenForm {
 }
 
 /** session 過期重新登入回來時，還原導向前未送出的表單 */
-function restoreForm(): OpenForm | null {
-  const draft = consumeDraft<ReactionRoleFormDraft>(REACTION_ROLE_DRAFT_KEY)
+function restoreForm(guildId: string): OpenForm | null {
+  const draft = consumeDraft<ReactionRoleFormDraft>(guildId, "reaction-roles:form")
   return draft ? { message: null, restored: draft.state } : null
 }
 
@@ -29,7 +28,7 @@ const linkButton =
 
 /** 反應身分組區塊：一覽加上發新訊息與編輯表單。 */
 export function ReactionRoleManager({ guildId }: { guildId: string }) {
-  const [form, setForm] = useState<OpenForm | null>(restoreForm)
+  const [form, setForm] = useState<OpenForm | null>(() => restoreForm(guildId))
   // 每次開啟表單遞增，讓同一個位置換成另一則時表單狀態歸零
   const [formId, setFormId] = useState(0)
   // 存檔後遞增，讓一覽重新載入

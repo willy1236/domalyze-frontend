@@ -6,6 +6,15 @@ import { DRAFT_PREFIX, discardDrafts, type DashboardHooks } from "./dashboard-ap
 
 export type DraftMode = "create" | "edit"
 
+/** 使用暫存的表單，全部屬於伺服器；同一種表單在一個伺服器同時只會開一個 */
+export type DraftForm =
+  | "channel-notify"
+  | "community-notify"
+  | "dynamic-voice:lobby"
+  | "reaction-roles:form"
+  | "tickets:form"
+  | "settings:auto-timeout"
+
 interface Registration {
   mode: DraftMode
   getState: () => unknown
@@ -21,13 +30,20 @@ interface StoredDraft {
 const registry = new Map<string, Registration>()
 let draftUserId: string | null = null
 
+const entryKeyOf = (guildId: string, form: DraftForm) => `${form}:${guildId}`
 const storageKey = (entryKey: string) => `${DRAFT_PREFIX}:${entryKey}`
 
 /**
  * 表單打開時註冊，回傳取消註冊的函式（表單關閉時呼叫）。
- * entryKey 是哪一筆或哪個新增流程；getState 回傳還原表單需要的全部狀態，內容由各表單決定。
+ * 暫存只會還原到同一個伺服器的同一種表單；getState 回傳還原表單需要的全部狀態，內容由各表單決定。
  */
-export function registerDraft(entryKey: string, mode: DraftMode, getState: () => unknown): () => void {
+export function registerDraft(
+  guildId: string,
+  form: DraftForm,
+  mode: DraftMode,
+  getState: () => unknown,
+): () => void {
+  const entryKey = entryKeyOf(guildId, form)
   const registration: Registration = { mode, getState }
   registry.set(entryKey, registration)
   return () => {
@@ -36,8 +52,12 @@ export function registerDraft(entryKey: string, mode: DraftMode, getState: () =>
   }
 }
 
-/** 取回並刪除該表單的暫存；沒有、屬於別的帳號或內容損壞時回 null。 */
-export function consumeDraft<T = unknown>(entryKey: string): { mode: DraftMode; state: T } | null {
+/** 取回並刪除該伺服器這個表單的暫存，別的伺服器的暫存不受影響；沒有、屬於別的帳號或內容損壞時回 null。 */
+export function consumeDraft<T = unknown>(
+  guildId: string,
+  form: DraftForm,
+): { mode: DraftMode; state: T } | null {
+  const entryKey = entryKeyOf(guildId, form)
   try {
     const raw = sessionStorage.getItem(storageKey(entryKey))
     if (raw === null) return null

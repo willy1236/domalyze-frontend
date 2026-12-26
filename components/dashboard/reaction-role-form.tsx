@@ -9,7 +9,6 @@ import { charLength, emptyMessage, moveItem, readBackReasonText, type FieldError
 import {
   MAX_BUTTONS,
   MAX_BUTTON_TITLE,
-  REACTION_ROLE_DRAFT_KEY,
   STYLE_OPTIONS,
   UNICODE_EMOJIS,
   alreadyReactionRoleId,
@@ -433,8 +432,8 @@ export function ReactionRoleForm({ guildId, message, restored, onClose, onSaved,
   })
   const mode = messageId === null ? "create" : "edit"
   useEffect(
-    () => (ready ? registerDraft(REACTION_ROLE_DRAFT_KEY, mode, () => stateRef.current) : undefined),
-    [mode, ready],
+    () => (ready ? registerDraft(guildId, "reaction-roles:form", mode, () => stateRef.current) : undefined),
+    [guildId, mode, ready],
   )
 
   const isCreate = messageId === null

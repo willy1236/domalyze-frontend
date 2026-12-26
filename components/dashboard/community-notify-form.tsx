@@ -48,8 +48,6 @@ export interface CommunityFormDraft {
   message: string
 }
 
-export const COMMUNITY_DRAFT_KEY = "community-notify"
-
 interface Props {
   guildId: string
   /** 一覽上的全部社群推播，用來判斷帳號已設定過哪些種類 */
@@ -127,7 +125,7 @@ export function CommunityNotifyForm({ guildId, items, initial, onClose, onChange
     stateRef.current = { platform, input, account, checked, editKey, base, channelId, roleId, message }
   })
   const mode = editKey ? "edit" : "create"
-  useEffect(() => registerDraft(COMMUNITY_DRAFT_KEY, mode, () => stateRef.current), [mode])
+  useEffect(() => registerDraft(guildId, "community-notify", mode, () => stateRef.current), [guildId, mode])
 
   const accountItems = (acc: ResolvedAccount) => items.filter((i) => i.account?.id === acc.account_id && typeOf(i.key).platform === acc.platform)
   const configuredKeys = account ? accountItems(account).map((i) => i.key) : []

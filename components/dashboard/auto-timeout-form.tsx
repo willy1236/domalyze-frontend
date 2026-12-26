@@ -31,9 +31,6 @@ export interface AutoTimeoutFormDraft {
   unit: DurationUnit
 }
 
-/** 暫存以伺服器區分，換伺服器不會還原到別的伺服器的輸入 */
-export const autoTimeoutDraftKey = (guildId: string) => `settings:auto-timeout:${guildId}`
-
 const muted = "text-gray-600 dark:text-gray-400"
 
 function formatConflictValue(field: string, value: string | null) {
@@ -61,7 +58,7 @@ export function AutoTimeoutForm({
   const saved = autoTimeoutValues(settings)
   const initial = splitSeconds(saved.auto_timeout_seconds)
   // session 過期重新登入回來時，還原導向前未送出的輸入，並沿用當時打開表單的原始值做衝突比對
-  const [restored] = useState(() => consumeDraft<AutoTimeoutFormDraft>(autoTimeoutDraftKey(guildId))?.state ?? null)
+  const [restored] = useState(() => consumeDraft<AutoTimeoutFormDraft>(guildId, "settings:auto-timeout")?.state ?? null)
   const [original] = useState<SettingValues>(restored ? restored.original : saved)
   const [enabled, setEnabled] = useState(restored ? restored.enabled : saved.auto_timeout_enabled)
   const [times, setTimes] = useState(restored ? restored.times : String(saved.auto_timeout_times))
@@ -82,7 +79,10 @@ export function AutoTimeoutForm({
     times !== String(saved.auto_timeout_times) ||
     amount !== String(initial.amount) ||
     unit !== initial.unit
-  useEffect(() => (dirty ? registerDraft(autoTimeoutDraftKey(guildId), "edit", () => stateRef.current) : undefined), [dirty, guildId])
+  useEffect(
+    () => (dirty ? registerDraft(guildId, "settings:auto-timeout", "edit", () => stateRef.current) : undefined),
+    [dirty, guildId],
+  )
 
   const issue = settings.permission_issues.find((i) => i.permission === "Moderate Members")
 

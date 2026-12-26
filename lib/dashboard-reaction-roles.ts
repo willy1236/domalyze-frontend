@@ -182,8 +182,6 @@ export interface ReactionRoleFormDraft {
   buttons: FormButton[]
 }
 
-export const REACTION_ROLE_DRAFT_KEY = "reaction-roles:form"
-
 export const STYLE_OPTIONS: { value: number; label: string }[] = [
   { value: 1, label: "主要（藍）" },
   { value: 2, label: "次要（灰）" },
