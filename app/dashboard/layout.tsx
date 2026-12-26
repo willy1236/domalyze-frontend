@@ -5,7 +5,7 @@ import { usePathname, useRouter } from "next/navigation"
 import { Button } from "@/components/ui"
 import { DashboardHeader, type DashboardUser } from "@/components/dashboard/dashboard-header"
 import { LAST_USER_KEY, dashboardFetch, discardDrafts, setDashboardHooks, setDashboardUserId } from "@/lib/dashboard-api"
-import { createDraftHooks, endDraftRestore } from "@/lib/dashboard-draft"
+import { createDraftHooks } from "@/lib/dashboard-draft"
 import { forgetNext } from "@/lib/dashboard-login"
 import { DashboardUserContext } from "@/lib/dashboard-user"
 import { LoadError } from "@/components/dashboard/load-error"
@@ -49,11 +49,6 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
     // 只在掛載時載入一次；pathname 變動不重新驗證
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
-
-  // 進入後台時核實的帳號只對第一次顯示的內容有效，之後換頁由 DraftGate 重新核實
-  useEffect(() => {
-    if (user) endDraftRestore()
-  }, [user])
 
   if (failed) {
     return (

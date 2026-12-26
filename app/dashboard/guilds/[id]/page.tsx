@@ -7,7 +7,6 @@ import { useLoad } from "@/lib/use-load"
 import type { NotifyItem, NotifyLists } from "@/lib/dashboard-notifies"
 import { ChannelNotifySection } from "@/components/dashboard/channel-notify-section"
 import { CommunityNotifySection } from "@/components/dashboard/community-notify-section"
-import { DraftGate } from "@/components/dashboard/draft-gate"
 import { WarnIcon } from "@/components/dashboard/icons"
 import { SectionGuard } from "@/components/dashboard/section-guard"
 import { LoadError } from "@/components/dashboard/load-error"
@@ -88,10 +87,8 @@ function NotifySections() {
 
       {lists && (
         <div className="space-y-14 motion-safe:animate-in motion-safe:fade-in motion-safe:slide-in-from-bottom-2 motion-safe:duration-500">
-          <DraftGate guildId={id}>
-            <ChannelNotifySection guildId={id} items={lists.channel_notifies} onChanged={() => void reload()} />
-            <CommunityNotifySection guildId={id} items={lists.community_notifies} onChanged={() => void reload()} />
-          </DraftGate>
+          <ChannelNotifySection guildId={id} items={lists.channel_notifies} onChanged={() => void reload()} />
+          <CommunityNotifySection guildId={id} items={lists.community_notifies} onChanged={() => void reload()} />
         </div>
       )}
     </div>
