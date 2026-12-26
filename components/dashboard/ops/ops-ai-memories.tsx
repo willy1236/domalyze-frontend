@@ -118,12 +118,20 @@ export function OpsAiMemories() {
   const [query, setQuery] = useState<{ userId: string; seq: number } | null>(null)
   const id = input.trim()
   const invalid = id !== "" && !isValidId(id)
-  const { locked, run } = useWriteLock()
+  const [timedOut, setTimedOut] = useState(false)
+  // 結果不明：重查一次讓畫面回到後端的現況。換掉整個結果區，還沒送的批次也跟著停
+  const { locked, run } = useWriteLock(
+    useCallback(() => {
+      setTimedOut(true)
+      setQuery((prev) => prev && { ...prev, seq: prev.seq + 1 })
+    }, []),
+  )
   // 畫面上的 ID 和結果不是同一個人時，不能對結果做任何操作
   const outdated = query !== null && query.userId !== id
 
   function submit(e: FormEvent) {
     e.preventDefault()
+    setTimedOut(false)
     if (id !== "" && !invalid) setQuery((prev) => ({ userId: id, seq: (prev?.seq ?? 0) + 1 }))
   }
 
@@ -141,6 +149,11 @@ export function OpsAiMemories() {
             </Button>
             {invalid && <p className={`w-full text-xs ${danger}`}>ID 格式不正確</p>}
           </form>
+          {timedOut && (
+            <p role="alert" className={`text-xs ${danger}`}>
+              沒有收到回應，結果不明，請重新查詢確認
+            </p>
+          )}
           {query && (
             <fieldset disabled={outdated} className="min-w-0">
               <Member key={query.seq} userId={query.userId} />

@@ -9,16 +9,23 @@ const WriteContext = createContext<RunWrite | null>(null)
 
 export const WriteLockProvider = WriteContext.Provider
 
-export function useWriteLock(): { locked: boolean; run: RunWrite } {
+/** `onTimeout`：寫入逾時、不知道後端有沒有做完時呼叫 */
+export function useWriteLock(onTimeout: () => void): { locked: boolean; run: RunWrite } {
   const [locked, setLocked] = useState(false)
-  const run = useCallback(async <T,>(write: () => Promise<T>) => {
-    setLocked(true)
-    try {
-      return await write()
-    } finally {
-      setLocked(false)
-    }
-  }, [])
+  const run = useCallback(
+    async <T,>(write: () => Promise<T>) => {
+      setLocked(true)
+      try {
+        return await write()
+      } catch (error) {
+        if (error instanceof Error && error.name === "TimeoutError") onTimeout()
+        throw error
+      } finally {
+        setLocked(false)
+      }
+    },
+    [onTimeout],
+  )
   return { locked, run }
 }
 

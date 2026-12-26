@@ -52,17 +52,25 @@ export interface AiMemberMemories {
 const API = "/dashboard/ops/ai/memories"
 const memberUrl = (userId: string) => `${API}/${encodeURIComponent(userId)}`
 
+/** 寫入請求連回應本文的期限；逾時丟出 `TimeoutError`，後端可能已經寫入 */
+const WRITE_TIMEOUT_MS = 30_000
+
+function write<T>(path: string, init: { method: string; json?: unknown }): Promise<T> {
+  // 用 signal 而不是 `timeoutMs`：後者收到標頭就停止計時
+  return dashboardFetch<T>(path, init, { signal: AbortSignal.timeout(WRITE_TIMEOUT_MS) })
+}
+
 export function fetchAiMemories(userId: string, signal?: AbortSignal): Promise<AiMemberMemories> {
   const params = new URLSearchParams({ user_id: userId.trim() })
   return dashboardFetch(`${API}?${params}`, {}, { signal })
 }
 
 export function deleteAiMemory(userId: string, memoryId: string): Promise<unknown> {
-  return dashboardFetch(`${memberUrl(userId)}/${encodeURIComponent(memoryId)}`, { method: "DELETE" })
+  return write(`${memberUrl(userId)}/${encodeURIComponent(memoryId)}`, { method: "DELETE" })
 }
 
 export function deleteAllAiMemories(userId: string): Promise<unknown> {
-  return dashboardFetch(memberUrl(userId), { method: "DELETE" })
+  return write(memberUrl(userId), { method: "DELETE" })
 }
 
 const styleUrl = (userId: string) => `${memberUrl(userId)}/style`
@@ -73,15 +81,15 @@ export function addAiStyle(
   userId: string,
   style: { guild_id: string; kind: AiStyleKind; text: string },
 ): Promise<AiStyle> {
-  return dashboardFetch(styleUrl(userId), { method: "POST", json: style })
+  return write(styleUrl(userId), { method: "POST", json: style })
 }
 
 export function editAiStyle(userId: string, ref: string, text: string): Promise<AiStyle> {
-  return dashboardFetch(styleItemUrl(userId, ref), { method: "PUT", json: { text } })
+  return write(styleItemUrl(userId, ref), { method: "PUT", json: { text } })
 }
 
 export function deleteAiStyle(userId: string, ref: string): Promise<unknown> {
-  return dashboardFetch(styleItemUrl(userId, ref), { method: "DELETE" })
+  return write(styleItemUrl(userId, ref), { method: "DELETE" })
 }
 
 const KIND_ORDER = Object.keys(AI_STYLE_LABELS)
