@@ -5,7 +5,7 @@ import { LabelWithCount } from "@/components/dashboard/char-count"
 import { LoadError } from "@/components/dashboard/load-error"
 import { Button, Input, Select } from "@/components/ui"
 import { DashboardApiError } from "@/lib/dashboard-api"
-import { fetchAiGuilds } from "@/lib/dashboard-ops-ai"
+import { type AiGuild, fetchAiGuilds } from "@/lib/dashboard-ops-ai"
 import {
   AI_STYLE_LABELS,
   AI_STYLE_MAX,
@@ -22,14 +22,21 @@ import {
   groupAiStyles,
   upsertAiStyle,
 } from "@/lib/dashboard-ops-ai-memories"
-import { useLoad } from "@/lib/use-load"
+import { type Load, useLoad } from "@/lib/use-load"
 import { DeleteButton } from "./ops-ai-delete-button"
+import { useWrite } from "./ops-ai-write-lock"
 
 const muted = "text-gray-600 dark:text-gray-400"
 const danger = "text-red-600 dark:text-red-400"
 
 const KINDS: AiStyleKind[] = ["address", "tone", "joke"]
-const EMPTY = { address: "", tone: "", joke: "" }
+
+/** 重名的伺服器附上 ID，才分得出寫到哪一個 */
+function guildLabeler(guilds: { id: string; name: string }[]) {
+  const ids = new Map<string, Set<string>>()
+  for (const { id, name } of guilds) ids.set(name, (ids.get(name) ?? new Set()).add(id))
+  return (id: string, name: string) => ((ids.get(name)?.size ?? 0) > 1 ? `${name}（${id}）` : name)
+}
 
 const tooLong = (kind: AiStyleKind, value: string) => kind !== "tone" && aiStyleLength(value) > AI_STYLE_MAX[kind]
 
@@ -46,13 +53,14 @@ interface FieldProps {
   kind: AiStyleKind
   value: string
   onChange: (value: string) => void
+  onBlur?: () => void
   error: string | null | undefined
   /** 語氣下拉選單的空值選項；不給就只能在三種語氣裡選 */
   emptyTone?: string
 }
 
 /** 單一相處方式的輸入欄位與它的錯誤訊息 */
-function StyleField({ kind, value, onChange, error, emptyTone }: FieldProps) {
+function StyleField({ kind, value, onChange, onBlur, error, emptyTone }: FieldProps) {
   return (
     <div className="space-y-1 min-w-0">
       <label className="block text-xs space-y-1">
@@ -78,6 +86,7 @@ function StyleField({ kind, value, onChange, error, emptyTone }: FieldProps) {
               value={value}
               aria-invalid={!!error || tooLong(kind, value)}
               onChange={(e) => onChange(e.target.value)}
+              onBlur={onBlur}
             />
           </>
         )}
@@ -96,71 +105,107 @@ interface WriteProps {
   onDisabled: () => void
 }
 
-function AddForm({ userId, disabled, onChange, onDisabled }: WriteProps) {
-  const guilds = useLoad(fetchAiGuilds)
+interface FormProps extends WriteProps {
+  styles: AiStyle[]
+  guilds: Load<{ guilds: AiGuild[] }>
+  guildLabel: (id: string, name: string) => string
+}
+
+/** 選了伺服器後，稱呼與語氣帶入目前的值，只送改過的欄位；梗欄用來新增 */
+function StyleForm({ userId, styles, guilds, guildLabel, disabled, onChange, onDisabled }: FormProps) {
+  const write = useWrite()
   const [guildId, setGuildId] = useState("")
-  const [values, setValues] = useState(EMPTY)
+  // 只記使用者改過的欄位，其餘跟著清單顯示
+  const [drafts, setDrafts] = useState<Partial<Record<AiStyleKind, string>>>({})
   const [fieldErrors, setFieldErrors] = useState<Partial<Record<AiStyleKind, string>>>({})
   const [error, setError] = useState<string | null>(null)
-  const [busy, setBusy] = useState(false)
-  const filled = KINDS.filter((kind) => values[kind].trim() !== "")
 
-  function setValue(kind: AiStyleKind, value: string) {
-    setValues((prev) => ({ ...prev, [kind]: value }))
+  const current = (kind: AiStyleKind) =>
+    kind === "joke" ? "" : (styles.find((s) => s.guild_id === guildId && s.kind === kind)?.text ?? "")
+  const value = (kind: AiStyleKind) => drafts[kind] ?? current(kind)
+  // 清空已帶入的值不算改動：刪除只走刪除鈕
+  const changed = KINDS.filter((kind) => {
+    const draft = drafts[kind]?.trim()
+    return !!draft && draft !== current(kind)
+  })
+
+  function setDraft(kind: AiStyleKind, draft: string | undefined) {
+    setDrafts((prev) => ({ ...prev, [kind]: draft }))
     setFieldErrors((prev) => ({ ...prev, [kind]: undefined }))
   }
 
-  // 一欄一次寫入：成功的欄位清空，被退回的留著原值與原因
-  async function submit(e: FormEvent) {
-    e.preventDefault()
-    setBusy(true)
-    setError(null)
+  function selectGuild(id: string) {
+    setGuildId(id)
+    setDrafts((prev) => ({ joke: prev.joke }))
     setFieldErrors({})
-    for (const kind of filled) {
-      try {
-        const saved = await addAiStyle(userId, { guild_id: guildId, kind, text: values[kind] })
-        onChange((styles) => upsertAiStyle(styles, saved))
-        setValues((prev) => ({ ...prev, [kind]: "" }))
-      } catch (err) {
-        const reason = aiStyleFieldError(err)
-        if (reason !== null) {
-          setFieldErrors((prev) => ({ ...prev, [kind]: reason }))
-          continue
-        }
-        setError(aiMemoryErrorText(err))
-        if (err instanceof DashboardApiError && err.code === "memory_disabled") onDisabled()
-        break
-      }
-    }
-    setBusy(false)
+    setError(null)
   }
 
+  // 一欄一次寫入：成功的欄位回到清單上的值，被退回的留著原值與原因
+  async function submit(e: FormEvent) {
+    e.preventDefault()
+    setError(null)
+    setFieldErrors({})
+    await write(async () => {
+      for (const kind of changed) {
+        try {
+          const saved = await addAiStyle(userId, { guild_id: guildId, kind, text: value(kind) })
+          onChange((list) => upsertAiStyle(list, saved))
+          setDraft(kind, undefined)
+        } catch (err) {
+          const reason = aiStyleFieldError(err)
+          if (reason !== null) {
+            setFieldErrors((prev) => ({ ...prev, [kind]: reason }))
+            continue
+          }
+          setError(aiMemoryErrorText(err))
+          if (err instanceof DashboardApiError && err.code === "memory_disabled") onDisabled()
+          break
+        }
+      }
+    })
+  }
+
+  const field = (kind: AiStyleKind) => (
+    <StyleField
+      kind={kind}
+      value={value(kind)}
+      onChange={(v) => setDraft(kind, v)}
+      // 清空後離開欄位就還原，看得出沒有刪掉
+      onBlur={() => {
+        if (current(kind) && value(kind).trim() === "") setDraft(kind, undefined)
+      }}
+      error={fieldErrors[kind]}
+      emptyTone={current("tone") ? undefined : "—"}
+    />
+  )
+
   return (
-    <form aria-label="新增相處方式" onSubmit={(e) => void submit(e)} className="space-y-2">
+    <form aria-label="設定相處方式" onSubmit={(e) => void submit(e)} className="space-y-2">
       <fieldset
-        disabled={disabled || busy}
+        disabled={disabled}
         className="grid min-w-0 gap-3 lg:grid-cols-[minmax(0,14rem)_minmax(0,1fr)_minmax(0,8rem)_minmax(0,2fr)_auto] lg:items-start"
       >
         <label className="block text-xs space-y-1 min-w-0">
           <span className="block">伺服器</span>
-          <Select value={guildId} onChange={(e) => setGuildId(e.target.value)}>
+          <Select value={guildId} onChange={(e) => selectGuild(e.target.value)}>
             <option value="">選擇伺服器</option>
             {guilds.data?.guilds.map((guild) => (
               <option key={guild.id} value={guild.id}>
-                {guild.name}
+                {guildLabel(guild.id, guild.name)}
               </option>
             ))}
           </Select>
         </label>
-        <StyleField kind="address" value={values.address} onChange={(v) => setValue("address", v)} error={fieldErrors.address} />
-        <StyleField kind="tone" value={values.tone} onChange={(v) => setValue("tone", v)} error={fieldErrors.tone} emptyTone="—" />
-        <StyleField kind="joke" value={values.joke} onChange={(v) => setValue("joke", v)} error={fieldErrors.joke} />
+        {field("address")}
+        {field("tone")}
+        {field("joke")}
         <Button
           type="submit"
           className="lg:mt-5"
-          disabled={guildId === "" || filled.length === 0 || filled.some((kind) => tooLong(kind, values[kind]))}
+          disabled={guildId === "" || changed.length === 0 || changed.some((kind) => tooLong(kind, value(kind)))}
         >
-          新增
+          儲存
         </Button>
       </fieldset>
       {guilds.failed && (
@@ -180,10 +225,10 @@ interface RowProps extends WriteProps {
 }
 
 function StyleRow({ userId, item, guildLabel, disabled, onChange, onDisabled, onStale }: RowProps) {
+  const write = useWrite()
   const [draft, setDraft] = useState<string | null>(null)
   const [fieldError, setFieldError] = useState<string | null>(null)
   const [error, setError] = useState<string | null>(null)
-  const [busy, setBusy] = useState(false)
   const label = AI_STYLE_LABELS[item.kind]
 
   function cancel() {
@@ -198,20 +243,19 @@ function StyleRow({ userId, item, guildLabel, disabled, onChange, onDisabled, on
   async function save(e: FormEvent) {
     e.preventDefault()
     if (draft === null) return
-    setBusy(true)
     setFieldError(null)
     setError(null)
     try {
-      const saved = await editAiStyle(userId, item.ref, draft)
-      setDraft(null)
-      onChange((styles) => upsertAiStyle(styles, saved, item.ref))
+      await write(async () => {
+        const saved = await editAiStyle(userId, item.ref, draft)
+        setDraft(null)
+        onChange((styles) => upsertAiStyle(styles, saved, item.ref))
+      })
     } catch (err) {
       const reason = aiStyleFieldError(err)
       setFieldError(reason)
       if (reason === null) setError(aiMemoryErrorText(err))
       if (err instanceof DashboardApiError && err.code === "memory_disabled") onDisabled()
-    } finally {
-      setBusy(false)
     }
   }
 
@@ -219,7 +263,7 @@ function StyleRow({ userId, item, guildLabel, disabled, onChange, onDisabled, on
     return (
       <li className="py-2">
         <form onSubmit={(e) => void save(e)} className="space-y-2">
-          <fieldset disabled={busy} className="space-y-2">
+          <div className="space-y-2">
             <StyleField
               kind={item.kind}
               value={draft}
@@ -237,7 +281,7 @@ function StyleRow({ userId, item, guildLabel, disabled, onChange, onDisabled, on
                 取消
               </Button>
             </div>
-          </fieldset>
+          </div>
           <ErrorLine text={error} />
         </form>
       </li>
@@ -266,11 +310,10 @@ function StyleRow({ userId, item, guildLabel, disabled, onChange, onDisabled, on
   )
 }
 
-function Guild({ group, ...props }: Omit<RowProps, "item" | "guildLabel"> & { group: AiStyleGroup }) {
-  const name = group.guildName ?? group.guildId
+function Guild({ group, name, ...props }: Omit<RowProps, "item" | "guildLabel"> & { group: AiStyleGroup; name: string }) {
   return (
     <li className="border border-champagne/30 px-4 py-3 min-w-0">
-      <h3 className="truncate" title={group.guildId}>
+      <h3 className="break-words" title={group.guildId}>
         {name}
       </h3>
       <ul className="mt-1 divide-y divide-champagne/20">
@@ -284,16 +327,29 @@ function Guild({ group, ...props }: Omit<RowProps, "item" | "guildLabel"> & { gr
 
 /** 成員在各伺服器的相處方式：新增、修改、刪除。關閉記憶的成員只能刪除。 */
 export function OpsAiMemberStyles({ styles, onStale, ...props }: WriteProps & { styles: AiStyle[]; onStale: () => void }) {
+  const guilds = useLoad(fetchAiGuilds)
+  const groups = groupAiStyles(styles)
+  const guildLabel = guildLabeler([
+    ...(guilds.data?.guilds ?? []),
+    ...groups.flatMap((g) => (g.guildName === null ? [] : [{ id: g.guildId, name: g.guildName }])),
+  ])
+
   return (
     <section className="space-y-3">
       <h2 className="text-lg font-serif">相處方式</h2>
-      <AddForm {...props} />
+      <StyleForm styles={styles} guilds={guilds} guildLabel={guildLabel} {...props} />
       {styles.length === 0 ? (
         <p className="border border-champagne/30 px-4 py-8 text-center">沒有相處方式</p>
       ) : (
         <ul className="grid gap-3 md:grid-cols-2 md:items-start">
-          {groupAiStyles(styles).map((group) => (
-            <Guild key={group.guildId} group={group} onStale={onStale} {...props} />
+          {groups.map((group) => (
+            <Guild
+              key={group.guildId}
+              group={group}
+              name={group.guildName === null ? group.guildId : guildLabel(group.guildId, group.guildName)}
+              onStale={onStale}
+              {...props}
+            />
           ))}
         </ul>
       )}

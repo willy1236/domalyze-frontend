@@ -14,6 +14,7 @@ import { isValidId } from "@/lib/dashboard-ops-discord"
 import { useLoad } from "@/lib/use-load"
 import { DeleteButton } from "./ops-ai-delete-button"
 import { OpsAiMemberStyles } from "./ops-ai-member-styles"
+import { useWriteLock, WriteLockProvider } from "./ops-ai-write-lock"
 import { OpsForbidden } from "./ops-forbidden"
 import { LoadError } from "@/components/dashboard/load-error"
 
@@ -116,6 +117,9 @@ export function OpsAiMemories() {
   const [query, setQuery] = useState<{ userId: string; seq: number } | null>(null)
   const id = input.trim()
   const invalid = id !== "" && !isValidId(id)
+  const { locked, run } = useWriteLock()
+  // 畫面上的 ID 和結果不是同一個人時，不能對結果做任何操作
+  const outdated = query !== null && query.userId !== id
 
   function submit(e: FormEvent) {
     e.preventDefault()
@@ -123,18 +127,26 @@ export function OpsAiMemories() {
   }
 
   return (
-    <section className="space-y-3">
-      <form onSubmit={submit} className="flex flex-wrap items-end gap-3">
-        <label className="block text-xs space-y-1">
-          <span className="block">使用者 ID</span>
-          <Input className="w-56" inputMode="numeric" value={input} aria-invalid={invalid} onChange={(e) => setInput(e.target.value)} />
-        </label>
-        <Button type="submit" disabled={id === "" || invalid}>
-          查詢
-        </Button>
-        {invalid && <p className={`w-full text-xs ${danger}`}>ID 格式不正確</p>}
-      </form>
-      {query && <Member key={query.seq} userId={query.userId} />}
-    </section>
+    <WriteLockProvider value={run}>
+      <section>
+        <fieldset disabled={locked} className="min-w-0 space-y-3">
+          <form onSubmit={submit} className="flex flex-wrap items-end gap-3">
+            <label className="block text-xs space-y-1">
+              <span className="block">使用者 ID</span>
+              <Input className="w-56" inputMode="numeric" value={input} aria-invalid={invalid} onChange={(e) => setInput(e.target.value)} />
+            </label>
+            <Button type="submit" disabled={id === "" || invalid}>
+              查詢
+            </Button>
+            {invalid && <p className={`w-full text-xs ${danger}`}>ID 格式不正確</p>}
+          </form>
+          {query && (
+            <fieldset disabled={outdated} className="min-w-0">
+              <Member key={query.seq} userId={query.userId} />
+            </fieldset>
+          )}
+        </fieldset>
+      </section>
+    </WriteLockProvider>
   )
 }

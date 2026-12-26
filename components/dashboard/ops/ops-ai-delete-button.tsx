@@ -3,6 +3,7 @@
 import { useEffect, useId, useRef, useState } from "react"
 import { Button } from "@/components/ui"
 import { aiMemoryErrorText } from "@/lib/dashboard-ops-ai-memories"
+import { useWrite } from "./ops-ai-write-lock"
 
 interface DeleteProps {
   label: string
@@ -17,6 +18,7 @@ interface DeleteProps {
 
 /** 按下後先開確認對話框的刪除按鈕 */
 export function DeleteButton({ label, title, summary, onDelete, onDeleted, onAbandoned }: DeleteProps) {
+  const write = useWrite()
   const [open, setOpen] = useState(false)
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState<string | null>(null)
@@ -41,9 +43,11 @@ export function DeleteButton({ label, title, summary, onDelete, onDeleted, onAba
     setBusy(true)
     setError(null)
     try {
-      await onDelete()
+      await write(async () => {
+        await onDelete()
+        onDeleted()
+      })
       setOpen(false)
-      onDeleted()
     } catch (err) {
       setError(aiMemoryErrorText(err))
     } finally {
