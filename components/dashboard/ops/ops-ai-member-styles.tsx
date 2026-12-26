@@ -184,7 +184,7 @@ function StyleForm({ userId, styles, guilds, guildLabel, disabled, onChange, onD
     <form aria-label="設定相處方式" onSubmit={(e) => void submit(e)} className="space-y-2">
       <fieldset
         disabled={disabled}
-        className="grid min-w-0 gap-3 lg:grid-cols-[minmax(0,14rem)_minmax(0,1fr)_minmax(0,8rem)_minmax(0,2fr)_auto] lg:items-start"
+        className="grid min-w-0 gap-3 lg:grid-cols-[minmax(0,18rem)_minmax(0,1fr)_minmax(0,8rem)_minmax(0,2fr)_auto] lg:items-start"
       >
         <label className="block text-xs space-y-1 min-w-0">
           <span className="block">伺服器</span>
