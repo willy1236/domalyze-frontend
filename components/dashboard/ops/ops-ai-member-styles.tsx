@@ -155,25 +155,26 @@ function StyleForm({ userId, styles, guilds, guildLabel, disabled, onChange, onD
     e.preventDefault()
     setError(null)
     setFieldErrors({})
-    await write(async () => {
-      for (const kind of changed) {
-        if (!mounted.current) return
-        try {
-          const saved = await addAiStyle(userId, { guild_id: guildId, kind, text: value(kind) })
-          onChange((list) => upsertAiStyle(list, saved))
-          setDraft(kind, undefined)
-        } catch (err) {
-          const reason = aiStyleFieldError(err)
-          if (reason !== null) {
+    // 只接欄位的退回原因；其他錯誤要穿過 `write`，寫入鎖才看得到逾時
+    try {
+      await write(async () => {
+        for (const kind of changed) {
+          if (!mounted.current) return
+          try {
+            const saved = await addAiStyle(userId, { guild_id: guildId, kind, text: value(kind) })
+            onChange((list) => upsertAiStyle(list, saved))
+            setDraft(kind, undefined)
+          } catch (err) {
+            const reason = aiStyleFieldError(err)
+            if (reason === null) throw err
             setFieldErrors((prev) => ({ ...prev, [kind]: reason }))
-            continue
           }
-          setError(aiMemoryErrorText(err))
-          if (err instanceof DashboardApiError && err.code === "memory_disabled") onDisabled()
-          break
         }
-      }
-    })
+      })
+    } catch (err) {
+      setError(aiMemoryErrorText(err))
+      if (err instanceof DashboardApiError && err.code === "memory_disabled") onDisabled()
+    }
   }
 
   const field = (kind: AiStyleKind) => (

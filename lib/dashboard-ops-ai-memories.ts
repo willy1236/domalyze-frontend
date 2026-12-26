@@ -55,9 +55,15 @@ const memberUrl = (userId: string) => `${API}/${encodeURIComponent(userId)}`
 /** 寫入請求連回應本文的期限；逾時丟出 `TimeoutError`，後端可能已經寫入 */
 const WRITE_TIMEOUT_MS = 30_000
 
-function write<T>(path: string, init: { method: string; json?: unknown }): Promise<T> {
+async function write<T>(path: string, init: { method: string; json?: unknown }): Promise<T> {
   // 用 signal 而不是 `timeoutMs`：後者收到標頭就停止計時
-  return dashboardFetch<T>(path, init, { signal: AbortSignal.timeout(WRITE_TIMEOUT_MS) })
+  const signal = AbortSignal.timeout(WRITE_TIMEOUT_MS)
+  try {
+    return await dashboardFetch<T>(path, init, { signal })
+  } catch (error) {
+    // 期限在讀本文時到，瀏覽器丟的不一定是 `TimeoutError`，以 signal 為準
+    throw signal.aborted ? signal.reason : error
+  }
 }
 
 export function fetchAiMemories(userId: string, signal?: AbortSignal): Promise<AiMemberMemories> {
