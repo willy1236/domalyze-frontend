@@ -1,6 +1,6 @@
 "use client"
 
-import { type FormEvent, useState } from "react"
+import { type FormEvent, useEffect, useRef, useState } from "react"
 import { LabelWithCount } from "@/components/dashboard/char-count"
 import { LoadError } from "@/components/dashboard/load-error"
 import { Button, Input, Select } from "@/components/ui"
@@ -119,6 +119,14 @@ function StyleForm({ userId, styles, guilds, guildLabel, disabled, onChange, onD
   const [drafts, setDrafts] = useState<Partial<Record<AiStyleKind, string>>>({})
   const [fieldErrors, setFieldErrors] = useState<Partial<Record<AiStyleKind, string>>>({})
   const [error, setError] = useState<string | null>(null)
+  // 離開頁面後批次裡剩下的欄位不能再送：使用者可能已經在新頁面刪掉全部
+  const mounted = useRef(false)
+  useEffect(() => {
+    mounted.current = true
+    return () => {
+      mounted.current = false
+    }
+  }, [])
 
   const current = (kind: AiStyleKind) =>
     kind === "joke" ? "" : (styles.find((s) => s.guild_id === guildId && s.kind === kind)?.text ?? "")
@@ -130,7 +138,8 @@ function StyleForm({ userId, styles, guilds, guildLabel, disabled, onChange, onD
   })
 
   function setDraft(kind: AiStyleKind, draft: string | undefined) {
-    setDrafts((prev) => ({ ...prev, [kind]: draft }))
+    // 改回原值就不留草稿，之後清單變動才不會把舊值當成新的修改
+    setDrafts((prev) => ({ ...prev, [kind]: draft === current(kind) ? undefined : draft }))
     setFieldErrors((prev) => ({ ...prev, [kind]: undefined }))
   }
 
@@ -148,6 +157,7 @@ function StyleForm({ userId, styles, guilds, guildLabel, disabled, onChange, onD
     setFieldErrors({})
     await write(async () => {
       for (const kind of changed) {
+        if (!mounted.current) return
         try {
           const saved = await addAiStyle(userId, { guild_id: guildId, kind, text: value(kind) })
           onChange((list) => upsertAiStyle(list, saved))
@@ -171,9 +181,10 @@ function StyleForm({ userId, styles, guilds, guildLabel, disabled, onChange, onD
       kind={kind}
       value={value(kind)}
       onChange={(v) => setDraft(kind, v)}
-      // 清空後離開欄位就還原，看得出沒有刪掉
+      // 清空或只差前後空白的草稿在離開欄位時丟掉；清空後還原看得出沒有刪掉
       onBlur={() => {
-        if (current(kind) && value(kind).trim() === "") setDraft(kind, undefined)
+        const draft = drafts[kind]?.trim()
+        if (draft === "" || draft === current(kind)) setDraft(kind, undefined)
       }}
       error={fieldErrors[kind]}
       emptyTone={current("tone") ? undefined : "—"}

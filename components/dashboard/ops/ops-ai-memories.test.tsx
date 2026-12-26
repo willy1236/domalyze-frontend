@@ -35,14 +35,15 @@ beforeEach(async () => {
   vi.stubGlobal("fetch", async (input: string, init: RequestInit = {}) => {
     const method = init.method ?? "GET"
     if (method !== "GET") {
-      writes.push(method)
+      const body = init.body ? JSON.parse(String(init.body)) : {}
+      const kind = body.kind ?? decodeURIComponent(input).split(":").at(-1)
+      writes.push(method === "DELETE" ? method : `${method} ${kind} ${body.text}`)
       await new Promise<void>((resolve) => pending.push(resolve))
       if (method === "DELETE") return new Response(null, { status: 204 })
-      const body = JSON.parse(String(init.body))
-      return Response.json(style(body.kind, body.text))
+      return Response.json(style(kind, body.text))
     }
     if (input.includes("/guilds")) return Response.json({ guilds: [{ id: GUILD, name: "測試伺服器" }] })
-    return Response.json({ disabled: false, memories: [], styles: [style("joke", "梗一")] })
+    return Response.json({ disabled: false, memories: [], styles: [style("address", "阿明"), style("joke", "梗一")] })
   })
   container = document.createElement("div")
   document.body.appendChild(container)
@@ -83,9 +84,9 @@ const click = (button: HTMLButtonElement) => act(async () => button.click())
 const respond = () => act(async () => pending.shift()!())
 const disabled = (elements: Element[]) => elements.map((e) => e.matches(":disabled"))
 
-it("整批儲存或刪除還沒完成時，其他寫入與換查詢都停用", async () => {
+it("整批儲存或刪除還沒完成時，其他寫入與換查詢都停用；離開頁面後不再送出剩餘欄位", async () => {
   await type(field("伺服器"), GUILD)
-  await type(field("稱呼"), "阿明")
+  await type(field("稱呼"), "阿明哥")
   await type(field("語氣"), "嗆")
   await submit(field("稱呼"))
 
@@ -95,7 +96,7 @@ it("整批儲存或刪除還沒完成時，其他寫入與換查詢都停用", a
   expect(disabled(others())).not.toContain(false)
   await respond()
   expect(disabled(others())).not.toContain(true)
-  expect(writes).toEqual(["POST", "POST"])
+  expect(writes).toEqual(["POST address 阿明哥", "POST tone 嗆"])
 
   await type(field("梗"), "梗二")
   await click(buttons("刪除全部")[0])
@@ -107,6 +108,14 @@ it("整批儲存或刪除還沒完成時，其他寫入與換查詢都停用", a
   ])
   await respond()
   expect(field("梗").matches(":disabled")).toBe(false)
+
+  writes = []
+  await type(field("稱呼"), "大王")
+  await type(field("語氣"), "溫柔")
+  await submit(field("稱呼"))
+  await act(async () => root.unmount())
+  await respond()
+  expect(writes).toEqual(["POST address 大王"])
 })
 
 it("輸入框的 ID 和已查詢的不同時，舊結果的操作全部停用，查詢後開放", async () => {
@@ -118,4 +127,22 @@ it("輸入框的 ID 和已查詢的不同時，舊結果的操作全部停用，
 
   await submit(userIdInput())
   expect(disabled(actions())).not.toContain(true)
+})
+
+it("改回原值的欄位在清單變動後跟著清單，不會送出舊值", async () => {
+  await type(field("伺服器"), GUILD)
+  await type(field("稱呼"), "暫時")
+  await type(field("稱呼"), "阿明")
+
+  await click(buttons("修改")[0])
+  const rowInput = container.querySelector<HTMLInputElement>("li li input")!
+  await type(rowInput, "阿明哥")
+  await submit(rowInput)
+  await respond()
+  expect(field("稱呼").value).toBe("阿明哥")
+
+  await type(field("梗"), "梗二")
+  await submit(field("梗"))
+  await respond()
+  expect(writes).toEqual(["PUT address 阿明哥", "POST joke 梗二"])
 })
