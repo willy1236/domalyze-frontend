@@ -10,7 +10,7 @@
 ## 環境需求
 
 - Node.js 22
-- pnpm 11（版本記在 `package.json` 的 `packageManager`，可用 `corepack enable` 取得）
+- pnpm 12（版本記在 `package.json` 的 `packageManager`，可用 `corepack enable` 取得）
 - 可連線的 XingyuBot API
 
 ## 安裝與設定
