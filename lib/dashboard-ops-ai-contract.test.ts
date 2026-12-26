@@ -176,6 +176,9 @@ const memories: Schema<AiMemberMemories> = {
       created_at: "string",
     },
   ],
+  styles: [
+    { ref: "string", guild_id: "string", guild_name: "string|null", kind: "string", text: "string", source: "string" },
+  ],
 }
 
 const SCHEMAS: Record<keyof typeof fixture, Node> = {
