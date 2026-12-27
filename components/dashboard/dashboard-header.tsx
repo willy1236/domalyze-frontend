@@ -6,6 +6,7 @@ import { usePathname } from "next/navigation"
 import { Button } from "@/components/ui"
 import { UserAvatar } from "@/components/user-avatar"
 import { DashboardApiError, dashboardFetch } from "@/lib/dashboard-api"
+import { DOMALYZE_ACCOUNT_URL } from "@/lib/dashboard-login"
 import { afterLogout } from "@/lib/dashboard-session"
 import { type DashboardUser, dashboardNav } from "@/lib/dashboard-user"
 
@@ -14,6 +15,17 @@ export type { DashboardUser }
 export function DashboardHeader({ user }: { user: DashboardUser }) {
   const [busy, setBusy] = useState(false)
   const pathname = usePathname()
+  // 只有析域登入可以從頁首進帳號頁
+  const accountUrl = user.login_method === "domalyze" ? `${DOMALYZE_ACCOUNT_URL}/account` : null
+  const identity = (
+    <>
+      {/* 手機寬度放不下名稱；頭像只在可以點時保留，讓出空間給導覽列 */}
+      <span className={accountUrl ? "inline-flex" : "hidden sm:inline-flex"}>
+        <UserAvatar src={user.avatar_url} name={user.name} />
+      </span>
+      <span className="hidden sm:inline text-sm truncate max-w-64">{user.name}</span>
+    </>
+  )
 
   async function logout() {
     setBusy(true)
@@ -69,12 +81,18 @@ export function DashboardHeader({ user }: { user: DashboardUser }) {
             )
           })}
         </nav>
-        <div className="flex items-center gap-3 min-w-0">
-          {/* 360px 寬放不下頭像：導覽項目變長後，手機版只留登出按鈕 */}
-          <span className="hidden sm:inline-flex">
-            <UserAvatar src={user.avatar_url} name={user.name} />
-          </span>
-          <span className="hidden sm:inline text-sm truncate max-w-64">{user.name}</span>
+        <div className="flex items-center gap-3 shrink-0 sm:shrink sm:min-w-0">
+          {accountUrl ? (
+            <a
+              href={accountUrl}
+              aria-label={`${user.name}：管理析域帳號`}
+              className="flex items-center justify-center gap-3 min-w-10 min-h-10 rounded-full sm:rounded-sm hover:opacity-80 transition-opacity outline-none focus-visible:ring-2 focus-visible:ring-primary dark:focus-visible:ring-champagne focus-visible:ring-offset-2 focus-visible:ring-offset-background-light dark:focus-visible:ring-offset-background-dark"
+            >
+              {identity}
+            </a>
+          ) : (
+            identity
+          )}
           <Button
             type="button"
             size="sm"
