@@ -1,3 +1,4 @@
+// @vitest-environment jsdom
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
 import { dashboardFetch, redirectToLogin } from "./dashboard-api"
 import { beforeLogin, consumeDraft, discardDrafts, registerDraft, watchSession, type DraftForm } from "./dashboard-session"

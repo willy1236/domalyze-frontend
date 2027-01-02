@@ -1,3 +1,4 @@
+// @vitest-environment jsdom
 import { afterEach, describe, expect, it, vi } from "vitest"
 import { type PublicProfile, buildBlocks, fetchPublicProfile, hasNoContent, saveSettings, toggleSection } from "./dashboard-public"
 

@@ -1,3 +1,4 @@
+// @vitest-environment jsdom
 import { afterEach, describe, expect, it, vi } from "vitest"
 import { FEATURE_NOT_CONFIGURED_TEXT, dashboardFetch } from "./dashboard-api"
 import { CHANNEL_NOTICES, parseChannelListNotice, parseChannelNotices } from "./dashboard-channel"

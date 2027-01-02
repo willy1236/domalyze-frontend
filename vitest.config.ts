@@ -6,9 +6,11 @@ export default defineConfig({
     alias: { "@": fileURLToPath(new URL("./", import.meta.url)) },
   },
   test: {
-    environment: "jsdom",
+    // 需要瀏覽器環境的測試檔在第一行標 // @vitest-environment jsdom
+    environment: "node",
+    setupFiles: ["./vitest.setup.ts"],
     include: ["**/*.test.ts", "**/*.test.tsx"],
-    // .orca/worktrees 底下是其他分支的 worktree，掃進來會重複跑、跑到別的分支的測試
+    // .orca/worktrees 底下是其他分支的 worktree
     exclude: ["node_modules/**", ".next/**", ".orca/**"],
   },
 })
