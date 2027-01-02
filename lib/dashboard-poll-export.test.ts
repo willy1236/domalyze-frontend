@@ -1,3 +1,4 @@
+// @vitest-environment jsdom
 import { afterEach, describe, expect, it, vi } from "vitest"
 import { DashboardApiError, dashboardFetch } from "./dashboard-api"
 import { exportErrorText } from "./dashboard-poll-export"

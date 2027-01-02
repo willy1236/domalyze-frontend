@@ -1,3 +1,4 @@
+// @vitest-environment jsdom
 import { afterEach, describe, expect, it, vi } from "vitest"
 import { DashboardApiError } from "./dashboard-api"
 import { type AiTopicStats, aiTopicErrorText, analyzersDiffer, fetchAiTopic, fetchAiTopics, fetchAiTopicStats, fetchAiVersion, fetchAiVersions } from "./dashboard-ops-ai-topics"

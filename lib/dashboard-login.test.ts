@@ -1,3 +1,4 @@
+// @vitest-environment jsdom
 import { beforeEach, describe, expect, it } from "vitest"
 import { CHANNEL_LIST_PATH } from "./dashboard-channel"
 import { LOGIN_NEXT_KEY, forgetNext, loginProviderOrder, loginPageUrl, providerLoginUrl, rememberNext, resolveNext, sanitizeNext, selectErrorAction } from "./dashboard-login"
