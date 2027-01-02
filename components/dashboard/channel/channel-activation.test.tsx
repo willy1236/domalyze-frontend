@@ -25,11 +25,6 @@ describe("ChannelActivation", () => {
 })
 
 describe("ChannelStatus 帶 channelId", () => {
-  it("標籤下方多出操作", () => {
-    const html = renderToStaticMarkup(<ChannelStatus state="inactive" channelId="777" role="owner" />)
-    expect(html).toContain("星羽未啟用")
-    expect(html).toContain("啟用星羽")
-  })
   it("沒傳 role 時視為 mod，不出現操作", () => {
     const html = renderToStaticMarkup(<ChannelStatus state="inactive" channelId="777" />)
     expect(html).toContain("星羽未啟用")

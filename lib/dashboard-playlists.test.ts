@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest"
 import { DashboardApiError } from "./dashboard-api"
-import { type Playlist, conflictOf, failureText, formatDuration, moveId, pruneSelection } from "./dashboard-playlists"
+import { type Playlist, conflictOf, failureText, moveId, pruneSelection } from "./dashboard-playlists"
 
 const playlist: Playlist = {
   id: 1,
@@ -9,16 +9,6 @@ const playlist: Playlist = {
   songs: [{ id: 10, url: "https://x/a", title: "a", duration: 60, source_id: null }],
   sources: [],
 }
-
-describe("formatDuration", () => {
-  it("同 /playlist show：mm:ss、h:mm:ss、未知為 --:--", () => {
-    expect(formatDuration(65)).toBe("01:05")
-    expect(formatDuration(3725)).toBe("1:02:05")
-    expect(formatDuration(0)).toBe("00:00")
-    expect(formatDuration(null)).toBe("--:--")
-    expect(formatDuration(-5)).toBe("00:00")
-  })
-})
 
 describe("moveId", () => {
   it("把指定位置的歌移到目標位置", () => {

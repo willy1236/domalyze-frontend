@@ -38,8 +38,8 @@ describe("ops_ai_usage 端點", () => {
 
   it("展開伺服器讀各成員用量 GET /usage/{guild_id}/members?day=", async () => {
     const last = stubFetch({ members: [] })
-    await fetchAiUsageMembers("123", "2026-12-01")
-    expect(last()).toMatchObject({ path: "/dashboard/ops/ai/usage/123/members", search: "?day=2026-12-01", method: "GET" })
+    await fetchAiUsageMembers("950000000000000111", "2026-12-01")
+    expect(last()).toMatchObject({ path: "/dashboard/ops/ai/usage/950000000000000111/members", search: "?day=2026-12-01", method: "GET" })
     await fetchAiUsageMembers("1/2", null)
     expect(last()).toMatchObject({ path: "/dashboard/ops/ai/usage/1%2F2/members", search: "" })
   })

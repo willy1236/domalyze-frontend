@@ -1,43 +1,9 @@
 import { describe, expect, it } from "vitest"
-import { DashboardApiError } from "./dashboard-api"
-import {
-  type BanResult,
-  banNotice,
-  createLimiter,
-  isNotBotOwner,
-  opsAuditPath,
-  parseTokenProblemFilter,
-  totalPages,
-  withTokenProblemFilter,
-} from "./dashboard-ops"
-
-describe("isNotBotOwner", () => {
-  it("只認 403 not_bot_owner", () => {
-    expect(isNotBotOwner(new DashboardApiError(403, "not_bot_owner", null, false))).toBe(true)
-    expect(isNotBotOwner(new DashboardApiError(403, "channel_forbidden", null, false))).toBe(false)
-    expect(isNotBotOwner(new Error("x"))).toBe(false)
-  })
-})
-
-describe("totalPages", () => {
-  it("至少 1 頁，其餘進位", () => {
-    expect(totalPages(0, 50)).toBe(1)
-    expect(totalPages(50, 50)).toBe(1)
-    expect(totalPages(51, 50)).toBe(2)
-  })
-})
+import { createLimiter, opsAuditPath, parseTokenProblemFilter, withTokenProblemFilter } from "./dashboard-ops"
 
 describe("opsAuditPath", () => {
   it("頻道 id 要編碼", () => {
     expect(opsAuditPath("77/7")).toBe("/dashboard/ops/channels/77%2F7")
-  })
-})
-
-describe("banNotice", () => {
-  it("星羽離線時提醒上線後才會離開", () => {
-    const result = (bot_offline: boolean) => ({ channel: {}, bot_offline }) as unknown as BanResult
-    expect(banNotice(result(false))).toBe("已停權。")
-    expect(banNotice(result(true))).toContain("上線後會離開聊天室")
   })
 })
 

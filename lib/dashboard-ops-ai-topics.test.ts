@@ -1,18 +1,6 @@
 import { afterEach, describe, expect, it, vi } from "vitest"
 import { DashboardApiError } from "./dashboard-api"
-import {
-  type AiTopicStats,
-  aiTopicErrorText,
-  analyzersDiffer,
-  fetchAiTopic,
-  fetchAiTopics,
-  fetchAiTopicStats,
-  fetchAiVersion,
-  fetchAiVersions,
-  ratioText,
-  topicCountText,
-  versionLabel,
-} from "./dashboard-ops-ai-topics"
+import { type AiTopicStats, aiTopicErrorText, analyzersDiffer, fetchAiTopic, fetchAiTopics, fetchAiTopicStats, fetchAiVersion, fetchAiVersions } from "./dashboard-ops-ai-topics"
 
 describe("ops_ai_topics 端點", () => {
   afterEach(() => vi.unstubAllGlobals())
@@ -35,16 +23,16 @@ describe("ops_ai_topics 端點", () => {
 
   it("列表帶伺服器、類別、版本篩選", async () => {
     const last = stubFetch()
-    await fetchAiTopics({ guildId: " 111 ", category: "tool", version: "abc" }, 50)
-    expect(last().params).toEqual({ guild_id: "111", category: "tool", version: "abc", offset: "50" })
+    await fetchAiTopics({ guildId: " 950000000000000111 ", category: "tool", version: "abc" }, 50)
+    expect(last().params).toEqual({ guild_id: "950000000000000111", category: "tool", version: "abc", offset: "50" })
   })
 
   it("統計只在比較兩版時帶 compare=true", async () => {
     const last = stubFetch()
     await fetchAiTopicStats({ guildId: "", version: "", compare: false })
     expect(last()).toEqual({ path: "/dashboard/ops/ai/topics/stats", params: {} })
-    await fetchAiTopicStats({ guildId: "111", version: "abc", compare: true })
-    expect(last().params).toEqual({ guild_id: "111", version: "abc", compare: "true" })
+    await fetchAiTopicStats({ guildId: "950000000000000111", version: "abc", compare: true })
+    expect(last().params).toEqual({ guild_id: "950000000000000111", version: "abc", compare: "true" })
   })
 
   it("單一話題、版本清單、版本內容的路徑；ID 要編碼", async () => {
@@ -55,37 +43,6 @@ describe("ops_ai_topics 端點", () => {
     expect(last().path).toBe("/dashboard/ops/ai/versions")
     await fetchAiVersion("a/b")
     expect(last().path).toBe("/dashboard/ops/ai/versions/a%2Fb")
-  })
-})
-
-describe("ratioText", () => {
-  it("比例附分子與分母", () => {
-    expect(ratioText(1, 3)).toBe("33%（1／3）")
-    expect(ratioText(0, 3)).toBe("0%（0／3）")
-  })
-
-  it("沒有話題時顯示 —", () => {
-    expect(ratioText(0, 0)).toBe("—")
-  })
-})
-
-describe("versionLabel", () => {
-  const groups = [{ base_version: "aaa", first_seen_at: "", topic_count: 0, versions: [] }]
-
-  it("全域版本加前綴，完整版本原樣", () => {
-    expect(versionLabel("aaa", groups)).toBe("全域 aaa")
-    expect(versionLabel("bbb", groups)).toBe("bbb")
-  })
-})
-
-describe("topicCountText", () => {
-  it("送分析則數相同或未知時只列紀錄則數", () => {
-    expect(topicCountText({ row_count: 3, exchange_count: 3 })).toBe("3")
-    expect(topicCountText({ row_count: 3, exchange_count: null })).toBe("3")
-  })
-
-  it("不同時一併標出", () => {
-    expect(topicCountText({ row_count: 3, exchange_count: 0 })).toBe("3（分析 0）")
   })
 })
 

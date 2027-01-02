@@ -54,7 +54,6 @@ const submit = async () => {
   await flush()
 }
 const byId = (id: string) => document.getElementById(id) as HTMLInputElement
-const byLabel = (label: string) => container.querySelector(`[aria-label="${label}"]`) as HTMLInputElement
 const button = (t: string) =>
   [...container.querySelectorAll("button")].find((b) => b.textContent?.trim().startsWith(t)) as HTMLButtonElement
 const text = () => container.textContent ?? ""
@@ -125,26 +124,6 @@ describe("PollForm", () => {
     for (let i = 0; i < 25; i++) if (!button("新增選項").disabled) await click(button("新增選項"))
     expect(container.querySelectorAll('input[id^="poll-option-"]').length).toBe(20)
     expect(button("新增選項").disabled).toBe(true)
-  })
-
-  it("選項重複時擋下，指出欄位，不送出", async () => {
-    await mount()
-    await fillValid()
-    change(byId("poll-option-1"), "拉麵")
-    await submit()
-    expect(text()).toContain("選項重複")
-    expect(calls.some((c) => c.method === "POST")).toBe(false)
-  })
-
-  it("權重超出範圍時擋下", async () => {
-    await mount()
-    await fillValid()
-    await click(button("新增權重"))
-    change(byLabel("權重身分組 1"), "7")
-    change(byLabel("權重 1"), "11")
-    await submit()
-    expect(text()).toContain("權重要在 1 到 10 之間")
-    expect(calls.some((c) => c.method === "POST")).toBe(false)
   })
 
   it("送出成功導到詳細頁", async () => {

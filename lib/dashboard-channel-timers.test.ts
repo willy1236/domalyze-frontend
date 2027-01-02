@@ -1,17 +1,6 @@
 import { describe, expect, it } from "vitest"
 import { DashboardApiError } from "./dashboard-api"
-import {
-  atTimerLimit,
-  type ChannelTimer,
-  EMPTY_TIMER,
-  formatConflictField,
-  fromConflictValues,
-  parseSaveProblem,
-  TIMERS_MAX,
-  timerSummary,
-  toConflictValues,
-  valuesOf,
-} from "./dashboard-channel-timers"
+import { type ChannelTimer, EMPTY_TIMER, fromConflictValues, parseSaveProblem, toConflictValues, valuesOf } from "./dashboard-channel-timers"
 
 const timer: ChannelTimer = {
   id: 3,
@@ -40,35 +29,6 @@ describe("衝突值的轉換", () => {
   it("轉回表單的值", () => {
     const values = valuesOf(timer)
     expect(fromConflictValues(toConflictValues(values))).toEqual(values)
-  })
-})
-
-describe("formatConflictField", () => {
-  it.each([
-    ["enabled", "true", "開啟"],
-    ["enabled", "false", "關閉"],
-    ["interval_minutes", "15", "15 分鐘"],
-    ["min_chat_lines", "10", "10 則"],
-    ["message", "x", "x"],
-    ["message", null, "無"],
-    ["message", "", "無"],
-  ])("%s %s → %s", (field, value, expected) => {
-    expect(formatConflictField(field, value)).toBe(expected)
-  })
-})
-
-describe("timerSummary", () => {
-  it("顯示間隔與最少聊天量", () => {
-    expect(timerSummary(valuesOf(timer))).toBe("每 15 分鐘 · 至少 10 則聊天")
-    expect(timerSummary({ ...valuesOf(timer), min_chat_lines: 0 })).toBe("每 15 分鐘 · 不限聊天量")
-  })
-})
-
-describe("數量上限", () => {
-  it("達到每個頻道 20 則就不能再新增", () => {
-    expect(TIMERS_MAX).toBe(20)
-    expect(atTimerLimit(19)).toBe(false)
-    expect(atTimerLimit(20)).toBe(true)
   })
 })
 

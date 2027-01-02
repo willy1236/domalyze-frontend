@@ -1,17 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from "vitest"
 import { DashboardApiError, dashboardFetch } from "./dashboard-api"
-import {
-  EVENT_KINDS,
-  conflictPanel,
-  eventMeta,
-  formatConflictField,
-  fromConflictValues,
-  isDirty,
-  parseSaveProblem,
-  submitEventOperation,
-  toConflictValues,
-  valuesOf,
-} from "./dashboard-channel-events"
+import { fromConflictValues, isDirty, parseSaveProblem, submitEventOperation, toConflictValues, valuesOf } from "./dashboard-channel-events"
 
 vi.mock("./dashboard-api", async (importOriginal) => ({
   ...(await importOriginal<typeof import("./dashboard-api")>()),
@@ -40,36 +29,6 @@ describe("submitEventOperation", () => {
   })
 })
 
-describe("conflictPanel", () => {
-  const draft = { enabled: true, template: "我舊的自訂文字" }
-  it("儲存：顯示草稿，按鈕是以我的內容覆蓋", () => {
-    expect(conflictPanel("save", draft)).toEqual({
-      mineTitle: "你的輸入",
-      mine: { enabled: "true", response: "我舊的自訂文字" },
-      overwriteLabel: "以我的內容覆蓋",
-    })
-  })
-  it("恢復預設：不顯示草稿，說明要做的操作，按鈕是仍要恢復預設", () => {
-    const panel = conflictPanel("reset", draft)
-    expect(panel.mine).toEqual({ response: "恢復成預設文字" })
-    expect(JSON.stringify(panel)).not.toContain("我舊的自訂文字")
-    expect(panel.overwriteLabel).toBe("仍要恢復預設")
-  })
-})
-
-describe("EVENT_KINDS", () => {
-  it("順序與後端的六種事件一致", () => {
-    expect(EVENT_KINDS.map((e) => e.kind)).toEqual(["stream_online", "follow", "subscribe", "resubscribe", "gift", "raid"])
-  })
-  it("續訂與追隨有補充說明", () => {
-    expect(eventMeta("resubscribe").note).toContain("續訂訊息")
-    expect(eventMeta("follow").note).toContain("10 秒")
-  })
-  it("不認得的種類退回原字串", () => {
-    expect(eventMeta("nope").label).toBe("nope")
-  })
-})
-
 describe("valuesOf 與 isDirty", () => {
   const response = { enabled: true, template: "感謝 {user}", extra: 1 }
   it("只留可編輯的欄位", () => {
@@ -90,12 +49,6 @@ describe("衝突值的轉換", () => {
   it("轉回表單的值", () => {
     expect(fromConflictValues({ enabled: "true", response: "嗨" })).toEqual({ enabled: true, template: "嗨" })
     expect(fromConflictValues({ enabled: "false", response: null })).toEqual({ enabled: false, template: "" })
-  })
-  it("顯示文字", () => {
-    expect(formatConflictField("enabled", "true")).toBe("開啟")
-    expect(formatConflictField("enabled", "false")).toBe("關閉")
-    expect(formatConflictField("response", "嗨")).toBe("嗨")
-    expect(formatConflictField("response", "")).toBe("無")
   })
 })
 

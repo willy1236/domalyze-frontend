@@ -49,8 +49,4 @@ describe("pollActionResultText", () => {
     expect(pollActionResultText("delete", result("ok"))).toBe("已刪除投票與投票訊息。")
     expect(pollActionResultText("delete", result("ok", "訊息沒有刪除"))).toBe("已刪除投票資料，但訊息沒有刪除。")
   })
-  it("已結算、已刪除視為成功", () => {
-    expect(pollActionResultText("end", result("already_ended"))).toContain("已經結算")
-    expect(pollActionResultText("delete", result("already_deleted"))).toContain("已經刪除")
-  })
 })

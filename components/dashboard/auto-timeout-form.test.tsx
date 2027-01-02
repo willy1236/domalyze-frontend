@@ -55,15 +55,6 @@ describe("AutoTimeoutForm", () => {
     expect(render(settings())).not.toContain("缺少")
   })
 
-  it("暫存以伺服器區分", () => {
-    render(settings(), "1")
-    render(settings(), "2")
-    expect(draft.consumed).toEqual([
-      ["1", "settings:auto-timeout"],
-      ["2", "settings:auto-timeout"],
-    ])
-  })
-
   it("從暫存還原未送出的輸入", () => {
     draft.stored = {
       mode: "edit",

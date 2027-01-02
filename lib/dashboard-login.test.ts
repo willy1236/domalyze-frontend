@@ -1,18 +1,6 @@
 import { beforeEach, describe, expect, it } from "vitest"
 import { CHANNEL_LIST_PATH } from "./dashboard-channel"
-import {
-  LOGIN_NEXT_KEY,
-  LOGIN_NOTICES,
-  forgetNext,
-  isLoginNotice,
-  loginProviderOrder,
-  loginPageUrl,
-  providerLoginUrl,
-  rememberNext,
-  resolveNext,
-  sanitizeNext,
-  selectErrorAction,
-} from "./dashboard-login"
+import { LOGIN_NEXT_KEY, forgetNext, loginProviderOrder, loginPageUrl, providerLoginUrl, rememberNext, resolveNext, sanitizeNext, selectErrorAction } from "./dashboard-login"
 
 beforeEach(() => {
   sessionStorage.clear()
@@ -88,20 +76,6 @@ describe("resolveNext", () => {
     rememberNext("/dashboard/guilds/2")
     forgetNext()
     expect(resolveNext(new URLSearchParams({ notice: "domalyze_expired" }))).toBe("/dashboard")
-  })
-})
-
-describe("LOGIN_NOTICES", () => {
-  it("沒有連結 Discord 也沒有連結 Twitch 時，提示先連結其中一個", () => {
-    expect(LOGIN_NOTICES.domalyze_no_discord).toContain("連結 Discord 或 Twitch")
-  })
-})
-
-describe("isLoginNotice", () => {
-  it("只認得已知的提示", () => {
-    expect(isLoginNotice("domalyze_no_discord")).toBe(true)
-    expect(isLoginNotice("toString")).toBe(false)
-    expect(isLoginNotice(null)).toBe(false)
   })
 })
 

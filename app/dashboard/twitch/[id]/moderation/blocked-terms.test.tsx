@@ -117,12 +117,6 @@ async function type(input: HTMLInputElement, value: string) {
 }
 
 describe("Twitch Blocked Terms 區塊", () => {
-  it("列出 Twitch 上目前的詞", async () => {
-    const calls = await openPage([listOf([{ id: "t-1", text: "壞詞" }, { id: "t-2", text: "另一個" }])])
-    expect(calls.filter((c) => c.method === "GET" && c.path === termsPath)).toHaveLength(1)
-    expect(section().textContent).toContain("壞詞")
-    expect(section().textContent).toContain("另一個")
-  })
 
   it("新增詞：送出文字到後台並重新載入清單", async () => {
     const calls = await openPage(

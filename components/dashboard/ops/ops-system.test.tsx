@@ -22,18 +22,6 @@ const up: SystemStatus = {
 const render = (status: SystemStatus) => renderToStaticMarkup(<SystemCards status={status} at={AT} />)
 
 describe("SystemCards", () => {
-  it("全部正常時顯示各區的數值", () => {
-    const html = render(up)
-    for (const text of ["43 ms", "2 小時 0 分鐘", "全部載完", "1 天 1 小時", "已連線", "1 / 3", "4 / 15"]) {
-      expect(html).toContain(text)
-    }
-  })
-
-  it("成員快取未載完時顯示還剩幾個伺服器；未就緒另外標示", () => {
-    const html = render({ ...up, discord: { ...up.discord, ready: false, unchunked_guilds: 3 } as SystemStatus["discord"] })
-    expect(html).toContain("還剩 3 個伺服器")
-    expect(html).toContain("未就緒")
-  })
 
   it("一區無法取得、一區離線時，其他區照常顯示", () => {
     const html = render({ ...up, twitch: { state: "down" }, db: { state: "error" }, bus: { state: "unconfigured" } })

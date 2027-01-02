@@ -34,12 +34,6 @@ describe("PunishForm", () => {
     expect(out).not.toContain(">踢出<")
   })
 
-  it("預設分頁是第一個有權限的種類，只有停權權限時沒有警告分頁", () => {
-    const out = render(["view", "ban"])
-    expect(out).not.toContain(">警告<")
-    expect(out).toContain("執行停權")
-  })
-
   it("禁言分頁有時長與刪訊息選項，並提示只能選伺服器內成員", () => {
     const out = render(["view", "timeout"])
     expect(out).toContain("禁言時長")

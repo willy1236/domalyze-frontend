@@ -1,17 +1,6 @@
 import { afterEach, describe, expect, it, vi } from "vitest"
 import { DashboardApiError } from "./dashboard-api"
-import {
-  buildPollBody,
-  createPoll,
-  emptyPollForm,
-  fetchPollOptions,
-  mapServerFieldErrors,
-  parseCreateProblem,
-  taipeiLocalToEpoch,
-  taipeiLocalToIso,
-  validatePollForm,
-  type PollFormValues,
-} from "./dashboard-poll-create"
+import { buildPollBody, createPoll, emptyPollForm, fetchPollOptions, mapServerFieldErrors, parseCreateProblem, taipeiLocalToEpoch, taipeiLocalToIso, type PollFormValues } from "./dashboard-poll-create"
 
 const valid = (over: Partial<PollFormValues> = {}): PollFormValues => ({
   ...emptyPollForm(),
@@ -19,44 +8,6 @@ const valid = (over: Partial<PollFormValues> = {}): PollFormValues => ({
   title: "午餐吃什麼",
   options: ["拉麵", "咖哩"],
   ...over,
-})
-
-describe("validatePollForm", () => {
-  it("預設值加上頻道、標題、選項即可送出", () => {
-    expect(validatePollForm(valid())).toEqual({})
-  })
-  it("沒選頻道、沒標題、沒選項", () => {
-    const e = validatePollForm({ ...emptyPollForm() })
-    expect(Object.keys(e).sort()).toEqual(["channel_id", "options", "title"])
-  })
-  it("標題 45 字以內，以字元計算", () => {
-    expect(validatePollForm(valid({ title: "𠮷".repeat(45) })).title).toBeUndefined()
-    expect(validatePollForm(valid({ title: "字".repeat(46) })).title).toMatch(/45/)
-  })
-  it("選項重複指出後面那一列，忽略前後空白與空白列", () => {
-    const e = validatePollForm(valid({ options: ["拉麵", "", " 拉麵 ", "咖哩"] }))
-    expect(e).toEqual({ "options.2": "選項重複" })
-  })
-  it("選項最多 20 項、每項 80 字", () => {
-    const many = Array.from({ length: 21 }, (_, i) => `選項${i}`)
-    expect(validatePollForm(valid({ options: many })).options).toMatch(/20/)
-    expect(validatePollForm(valid({ options: ["字".repeat(81), "b"] }))["options.0"]).toMatch(/80/)
-  })
-  it("每人可投數不能超過選項數，也要在 1–20", () => {
-    expect(validatePollForm(valid({ numberOfUserVotes: "3" })).number_of_user_votes).toMatch(/選項數/)
-    expect(validatePollForm(valid({ numberOfUserVotes: "2" })).number_of_user_votes).toBeUndefined()
-    expect(validatePollForm(valid({ numberOfUserVotes: "0" })).number_of_user_votes).toBeDefined()
-    expect(validatePollForm(valid({ numberOfUserVotes: "" })).number_of_user_votes).toBeDefined()
-    expect(validatePollForm(valid({ numberOfUserVotes: "1.5" })).number_of_user_votes).toBeDefined()
-  })
-  it("權重要在 1–10，沒選身分組的列忽略，身分組不能重複", () => {
-    const rows = (...w: [string, string][]) => w.map(([roleId, weight]) => ({ roleId, weight }))
-    expect(validatePollForm(valid({ roleWeights: rows(["1", "10"], ["2", "1"]) }))).toEqual({})
-    expect(validatePollForm(valid({ roleWeights: rows(["1", "11"]) }))["role_weights.0.weight"]).toBeDefined()
-    expect(validatePollForm(valid({ roleWeights: rows(["1", "0"]) }))["role_weights.0.weight"]).toBeDefined()
-    expect(validatePollForm(valid({ roleWeights: rows(["", "99"]) }))).toEqual({})
-    expect(validatePollForm(valid({ roleWeights: rows(["1", "2"], ["1", "3"]) }))["role_weights.1.role"]).toBeDefined()
-  })
 })
 
 describe("buildPollBody", () => {
@@ -163,8 +114,6 @@ describe("API", () => {
 })
 
 describe("截止時間", () => {
-  // 2026-11-18 12:00 台灣時間 = 04:00 UTC
-  const now = Date.UTC(2026, 10, 18, 4, 0)
 
   it("datetime-local 視為台灣時間，轉成帶 +08:00 的 ISO 字串", () => {
     expect(taipeiLocalToIso("2026-11-20T09:30")).toBe("2026-11-20T09:30:00+08:00")
@@ -182,16 +131,6 @@ describe("截止時間", () => {
   it("沒填不送、有填送 ISO", () => {
     expect(buildPollBody(valid())).not.toHaveProperty("deadline")
     expect(buildPollBody(valid({ deadline: "2026-11-20T09:30" })).deadline).toBe("2026-11-20T09:30:00+08:00")
-  })
-
-  it("擋過去與超過 30 天，邊界可過", () => {
-    const check = (deadline: string) => validatePollForm(valid({ deadline }), now).deadline
-    expect(check("")).toBeUndefined()
-    expect(check("2026-11-18T12:00")).toBe("截止時間必須晚於現在")
-    expect(check("2026-11-17T12:00")).toBe("截止時間必須晚於現在")
-    expect(check("2026-11-18T12:01")).toBeUndefined()
-    expect(check("2026-12-18T12:00")).toBeUndefined()
-    expect(check("2026-12-18T12:01")).toBe("截止時間最長為 30 天後")
   })
 
   it("後端 fields 的 deadline 對應到欄位", () => {

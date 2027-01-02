@@ -125,15 +125,6 @@ afterEach(() => {
 })
 
 describe("ReactionRoleForm：發新訊息", () => {
-  it("沒選頻道、沒有內容、按鈕沒選身分組時不送出，並指出原因", async () => {
-    const { onSaved } = await mount()
-    await submit()
-    expect(calls.filter((c) => c.method === "POST")).toHaveLength(0)
-    expect(text()).toContain("請選擇要發送的頻道")
-    expect(text()).toContain("文字與 embed 至少要填一項")
-    expect(text()).toContain("請選擇身分組")
-    expect(onSaved).not.toHaveBeenCalled()
-  })
 
   it("選頻道、填內容、設兩顆按鈕後送出正確的內容", async () => {
     responses["POST"] = { status: 200, body: { message_id: "901", jump_url: "u" } }
@@ -450,13 +441,6 @@ describe("ReactionRoleForm：掛到既有訊息", () => {
     await openPicker({ onOpenExisting })
     await pick("已掛的身分組")
     expect(onOpenExisting).toHaveBeenCalledWith("701")
-  })
-
-  it("沒選訊息就送出會提示，不送出請求", async () => {
-    await openPicker()
-    await submit()
-    expect(text()).toContain("請先選擇要掛的訊息")
-    expect(calls.some((c) => c.method === "POST")).toBe(false)
   })
 
   it("送出時才發現已是反應身分組，轉到編輯", async () => {

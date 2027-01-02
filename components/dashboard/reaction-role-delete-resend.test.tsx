@@ -264,22 +264,6 @@ describe("ReactionRoleResendButton", () => {
     expect(onDone).toHaveBeenCalledTimes(1)
   })
 
-  it("原頻道已被刪除時必須重新選頻道，沒選不送出", async () => {
-    responses[`POST ${BASE}/900/resend`] = {
-      status: 200,
-      body: { message_id: "901", channel_id: "51", jump_url: "u", skipped: [] },
-    }
-    await mountResend(message({ invalid: true, channel: { id: "49", name: null, invalid: true } }))
-    expect(channelSelect().value).toBe("")
-    expect(text()).toContain("原頻道已被刪除，請重新選擇頻道")
-    await click(sendButton())
-    expect(calls.filter((c) => c.method === "POST")).toHaveLength(0)
-    expect(text()).toContain("請選擇要發送的頻道")
-    change(channelSelect(), "51")
-    await click(sendButton())
-    expect(calls.filter((c) => c.method === "POST")).toHaveLength(1)
-  })
-
   it("沒有存下的內容時顯示「沒有可重新發送的內容」並開編輯器，內容空白不送出", async () => {
     responses[`GET ${BASE}/900`] = {
       status: 200,

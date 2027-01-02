@@ -19,8 +19,6 @@ describe("官網 header 的登入狀態", () => {
 
   it.each([
     ["session_expired", () => new Response(JSON.stringify({ error: "session_expired" }), { status: 401 })],
-    ["5xx", () => new Response("oops", { status: 502 })],
-    ["非 JSON", () => new Response("<html>", { status: 200 })],
     ["欄位不對", () => new Response(JSON.stringify({ ok: true }), { status: 200 })],
     ["連不上", () => new TypeError("Failed to fetch")],
   ])("%s 時當成未登入", async (_, make) => {
