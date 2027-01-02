@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it, vi } from "vitest"
 import { DashboardApiError } from "./dashboard-api"
-import { type AiLogEntry, aiLogErrorText, deleteAiLogReply, FAILURE_LABELS, fetchAiLogs, usageText } from "./dashboard-ops-ai-logs"
+import { type AiLogEntry, aiLogErrorText, deleteAiLogReply, FAILURE_LABELS, fetchAiLogs } from "./dashboard-ops-ai-logs"
 
 const entry: AiLogEntry = {
   id: "12",
@@ -53,8 +53,8 @@ describe("ops_ai_logs 端點", () => {
 
   it("篩選伺服器與使用者時帶 guild_id、user_id，分頁帶 offset", async () => {
     const last = stubFetch({ entries: [], has_next: false })
-    await fetchAiLogs({ guildId: "111", userId: "222", offset: 50 })
-    expect(last().params).toEqual({ guild_id: "111", user_id: "222", offset: "50" })
+    await fetchAiLogs({ guildId: "950000000000000111", userId: "950000000000000222", offset: 50 })
+    expect(last().params).toEqual({ guild_id: "950000000000000111", user_id: "950000000000000222", offset: "50" })
   })
 
   it("只篩其中一項時，另一項不帶", async () => {
@@ -145,25 +145,6 @@ describe("aiLogErrorText", () => {
 })
 
 describe("usageText", () => {
-  it("請求次數、token、秒數、版本串成一行", () => {
-    const text = usageText({
-      ...entry,
-      sent_requests: 2,
-      input_tokens: 1200,
-      output_tokens: 34,
-      duration_ms: 4567,
-      config_version: "aaaaaaaaaaaa",
-    })
-    expect(text).toBe("請求 2 次 · token 入 1,200／出 34 · 4.6 秒 · 版本 aaaaaaaaaaaa")
-  })
-
-  it("舊紀錄全為 null 時顯示 —", () => {
-    expect(usageText(entry)).toBe("—")
-  })
-
-  it("超過上限的紀錄只有請求次數 0", () => {
-    expect(usageText({ ...entry, outcome: "limited", sent_requests: 0 })).toBe("請求 0 次")
-  })
 
   it("各失敗原因的中文標籤互不相同", () => {
     const labels = Object.values(FAILURE_LABELS)

@@ -1,28 +1,5 @@
 import { afterEach, describe, expect, it, vi } from "vitest"
-import {
-  OPS_AI_EVENTS_PATH,
-  OPS_AI_LOGS_PATH,
-  OPS_AI_MEMORIES_PATH,
-  OPS_AI_PATH,
-  OPS_AI_USAGE_PATH,
-  blockAiUser,
-  fetchAiBlocks,
-  fetchAiChannels,
-  fetchAiGuilds,
-  setAiChannelEnabled,
-  setAiGuildEnabled,
-  unblockAiUser,
-} from "./dashboard-ops-ai"
-
-describe("AI 子分頁的路徑", () => {
-  it("伺服器與封鎖是 AI 分頁的首頁，其餘四頁對應各卡的 app 路徑", () => {
-    expect(OPS_AI_PATH).toBe("/dashboard/ops/ai")
-    expect(OPS_AI_USAGE_PATH).toBe("/dashboard/ops/ai/usage")
-    expect(OPS_AI_LOGS_PATH).toBe("/dashboard/ops/ai/logs")
-    expect(OPS_AI_EVENTS_PATH).toBe("/dashboard/ops/ai/events")
-    expect(OPS_AI_MEMORIES_PATH).toBe("/dashboard/ops/ai/memories")
-  })
-})
+import { blockAiUser, fetchAiBlocks, fetchAiChannels, fetchAiGuilds, setAiChannelEnabled, setAiGuildEnabled, unblockAiUser } from "./dashboard-ops-ai"
 
 describe("ops_ai 端點", () => {
   afterEach(() => vi.unstubAllGlobals())

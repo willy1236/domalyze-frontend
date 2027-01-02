@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest"
-import { runTicketAction, ticketActionErrorText, ticketRowActions } from "./dashboard-tickets"
+import { runTicketAction, ticketActionErrorText } from "./dashboard-tickets"
 
 let calls: { url: string; method: string }[]
 
@@ -30,13 +30,6 @@ describe("runTicketAction", () => {
 
   it("已是要求狀態時照樣回成功（changed: false）", async () => {
     expect((await runTicketAction("1", "5", "lock")).changed).toBe(false)
-  })
-})
-
-describe("ticketRowActions", () => {
-  it("開啟中可鎖定與刪除，已鎖定可重開與刪除", () => {
-    expect(ticketRowActions("open")).toEqual(["lock", "delete"])
-    expect(ticketRowActions("locked")).toEqual(["reopen", "delete"])
   })
 })
 

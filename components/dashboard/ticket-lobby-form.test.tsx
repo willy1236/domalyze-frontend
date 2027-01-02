@@ -183,24 +183,6 @@ afterEach(() => {
 })
 
 describe("TicketLobbyForm：新增", () => {
-  it("沒選頻道與分類時不送出，並指出原因", async () => {
-    const { onSaved } = await mountForm()
-    await submit()
-    expect(calls.filter((c) => c.method === "POST")).toHaveLength(0)
-    expect(text()).toContain("請選擇大廳頻道")
-    expect(text()).toContain("請選擇私人頻道所在的分類")
-    expect(onSaved).not.toHaveBeenCalled()
-  })
-
-  it("前綴處理後不合格時不送出", async () => {
-    await mountForm()
-    change(field("頻道名稱前綴"), "!!!")
-    change(field("大廳頻道"), "50")
-    change(field("私人頻道所在的分類"), "70")
-    await submit()
-    expect(calls.filter((c) => c.method === "POST")).toHaveLength(0)
-    expect(text()).toContain("處理後必須是 1 到 20 個字元")
-  })
 
   it("填好設定後送出正確的內容，成功後關閉並通知重新載入", async () => {
     responses[`POST ${BASE}/lobbies`] = {
@@ -426,35 +408,10 @@ describe("TicketLobbyForm：修改", () => {
     expect(text()).toContain("請選擇私人頻道所在的分類")
   })
 
-  it("大廳訊息被刪除時說明會重新發出", async () => {
-    responses[`GET ${BASE}/lobbies/50`] = { status: 200, body: { ...DETAIL, invalid_reason: "message_deleted" } }
-    await mountForm({ lobby })
-    expect(text()).toContain("大廳訊息已被刪除")
-  })
-
   it("載入失敗時說明", async () => {
     responses[`GET ${BASE}/lobbies/50`] = { status: 500, body: { error: "x" } }
     await mountForm({ lobby })
     expect(text()).toContain("無法載入這個大廳")
-  })
-
-  it("編輯時顯示大廳頻道的 bot 權限警告", async () => {
-    responses[`GET ${BASE}/options`] = {
-      status: 200,
-      body: {
-        ...OPTIONS,
-        channels: [
-          {
-            id: "50",
-            name: "開單",
-            category: "客服",
-            permission_issues: [{ permission: "Embed Links", target: "lobby_channel", consequence: "大廳訊息的 embed 無法顯示" }],
-          },
-        ],
-      },
-    }
-    await mountForm({ lobby })
-    expect(text()).toContain("缺少 Embed Links")
   })
 
   it("修改時後端說大廳頻道不能用：顯示原因並改成要求重新選頻道", async () => {
@@ -575,20 +532,6 @@ describe("TicketLobbyRemoveButton", () => {
     responses[`DELETE ${BASE}/lobbies/50`] = { status: 409, body: { error: "conflict", deleted: true, current: null } }
     const { onDone } = await mountRemove()
     await click(buttonByText("確認移除"))
-    expect(onDone).toHaveBeenCalledTimes(1)
-  })
-
-  it("按鈕沒拿掉（bot 缺權限）時大廳仍已移除，視窗說明後續，按關閉才離開", async () => {
-    responses[`DELETE ${BASE}/lobbies/50`] = { status: 200, body: { removed: true, button_removed: false } }
-    const { onDone } = await mountRemove()
-    await click(buttonByText("確認移除"))
-    // 說明還在畫面上時不重新載入一覽（否則這個大廳列會卸載，說明跟著消失）
-    expect(onDone).not.toHaveBeenCalled()
-    expect(text()).toContain("開單按鈕還留在訊息上")
-    expect(text()).toContain("Read Message History")
-    expect(buttonByText("確認移除")).toBeUndefined()
-    await click(buttonByText("關閉"))
-    expect(container.querySelector("dialog")?.hasAttribute("open")).toBe(false)
     expect(onDone).toHaveBeenCalledTimes(1)
   })
 

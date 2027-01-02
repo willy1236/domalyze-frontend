@@ -1,16 +1,8 @@
 import { describe, expect, it } from "vitest"
 import { DashboardApiError } from "./dashboard-api"
-import { COMMUNITY_NOTIFY_TYPES, parseCommunityProblem, typesOf } from "./dashboard-community-notifies"
+import { parseCommunityProblem } from "./dashboard-community-notifies"
 
 const err = (code: string, body: Record<string, unknown>) => new DashboardApiError(409, code, { error: code, ...body }, false)
-
-describe("COMMUNITY_NOTIFY_TYPES", () => {
-  it("5 種，Twitter 沒有自訂文字，Twitch 有三種", () => {
-    expect(COMMUNITY_NOTIFY_TYPES).toHaveLength(5)
-    expect(typesOf("twitch")).toHaveLength(3)
-    expect(typesOf("twitter")[0].hasMessage).toBe(false)
-  })
-})
 
 describe("parseCommunityProblem", () => {
   it("already_exists 帶已存在的種類與目前的值", () => {

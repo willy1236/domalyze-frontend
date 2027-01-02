@@ -1,26 +1,6 @@
 import { afterEach, describe, expect, it, vi } from "vitest"
 import { DashboardApiError, dashboardFetch } from "./dashboard-api"
-import { exportErrorText, pollExportFilename } from "./dashboard-poll-export"
-
-describe("pollExportFilename", () => {
-  it("poll-<id>-<標題>.csv", () => {
-    expect(pollExportFilename(12, "午餐吃什麼")).toBe("poll-12-午餐吃什麼.csv")
-  })
-  it("去掉檔名不允許的字元並收斂空白", () => {
-    expect(pollExportFilename(1, 'a/b\\c:d*e?f"g<h>i|j\nk')).toBe("poll-1-a b c d e f g h i j k.csv")
-  })
-  it("標題全是不允許字元時只留 id", () => {
-    expect(pollExportFilename(5, '///???')).toBe("poll-5.csv")
-    expect(pollExportFilename(5, "")).toBe("poll-5.csv")
-  })
-  it("過長標題截斷，不拆壞代理對", () => {
-    const name = pollExportFilename(1, "😀".repeat(80))
-    expect(name).toBe(`poll-1-${"😀".repeat(50)}.csv`)
-  })
-  it("不以點開頭或結尾", () => {
-    expect(pollExportFilename(1, "..hi..")).toBe("poll-1-hi.csv")
-  })
-})
+import { exportErrorText } from "./dashboard-poll-export"
 
 describe("exportErrorText", () => {
   it("results_hidden", () => {

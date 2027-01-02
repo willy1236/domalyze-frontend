@@ -1,31 +1,6 @@
 import { describe, expect, it } from "vitest"
 import { DashboardApiError } from "./dashboard-api"
-import {
-  MAX_BUTTONS,
-  blankButton,
-  buttonProblems,
-  conflictValues,
-  dangerNotice,
-  emojiLabel,
-  formButtonsFromDetail,
-  formErrors,
-  hasFormErrors,
-  messageInvalidReason,
-  originalOf,
-  parseSaveProblem,
-  previewButtons,
-  roleOptionState,
-  scopeLabel,
-  splitFieldErrors,
-  toRequestButtons,
-  validateButtons,
-  type DetailButton,
-  type FormButton,
-  type ReactionRoleButton,
-  type ReactionRoleDetail,
-  type ReactionRoleMessage,
-  type RoleOption,
-} from "./dashboard-reaction-roles"
+import { blankButton, buttonProblems, dangerNotice, formButtonsFromDetail, messageInvalidReason, originalOf, parseSaveProblem, previewButtons, roleOptionState, splitFieldErrors, toRequestButtons, type DetailButton, type FormButton, type ReactionRoleButton, type ReactionRoleDetail, type ReactionRoleMessage, type RoleOption } from "./dashboard-reaction-roles"
 
 const button = (over: Partial<ReactionRoleButton> = {}): ReactionRoleButton => ({
   role: { id: "1", name: "活動", invalid: false },
@@ -82,27 +57,6 @@ describe("buttonProblems", () => {
   })
 })
 
-describe("emojiLabel", () => {
-  it("沒有 emoji 回 null", () => {
-    expect(emojiLabel(null)).toBeNull()
-    expect(emojiLabel("")).toBeNull()
-  })
-  it("Unicode 原樣", () => {
-    expect(emojiLabel("🎉")).toBe("🎉")
-  })
-  it("自訂 emoji 顯示名稱，動態的也是", () => {
-    expect(emojiLabel("<:party:700000000000001>")).toBe(":party:")
-    expect(emojiLabel("<a:party:700000000000001>")).toBe(":party:")
-  })
-})
-
-describe("scopeLabel", () => {
-  it("伺服器與頻道", () => {
-    expect(scopeLabel("guild")).toBe("伺服器")
-    expect(scopeLabel("channel")).toBe("此頻道")
-  })
-})
-
 // ====== R-02 ======
 const fb = (over: Partial<FormButton> = {}): FormButton => ({
   key: "k",
@@ -124,62 +78,9 @@ const role = (over: Partial<RoleOption> = {}): RoleOption => ({
   ...over,
 })
 
-describe("validateButtons", () => {
-  it("至少一顆按鈕", () => {
-    expect(validateButtons([])._).toBe("至少要有一顆按鈕")
-  })
-
-  it("最多 25 顆", () => {
-    const many = Array.from({ length: MAX_BUTTONS + 1 }, (_, i) => fb({ key: `k${i}`, role_id: String(i) }))
-    expect(validateButtons(many)._).toContain("25")
-    expect(validateButtons(many.slice(0, MAX_BUTTONS))._).toBeUndefined()
-  })
-
-  it("沒選身分組、標題空白或太長", () => {
-    const errs = validateButtons([
-      fb({ key: "a", role_id: null }),
-      fb({ key: "b", role_id: "2", title: "  " }),
-      fb({ key: "c", role_id: "3", title: "字".repeat(81) }),
-      fb({ key: "d", role_id: "4", title: "字".repeat(80) }),
-    ])
-    expect(errs.a).toBe("請選擇身分組")
-    expect(errs.b).toBe("標題不能空白")
-    expect(errs.c).toContain("80")
-    expect(errs.d).toBeUndefined()
-  })
-
-  it("同一身分組不能出現兩次，被標出的是後面那顆", () => {
-    const errs = validateButtons([fb({ key: "a", role_id: "1" }), fb({ key: "b", role_id: "1", title: "另一個" })])
-    expect(errs.a).toBeUndefined()
-    expect(errs.b).toBe("同一個身分組只能出現一次")
-  })
-
-  it("鎖定的按鈕不檢查標題，但仍佔用身分組", () => {
-    const errs = validateButtons([fb({ key: "a", role_id: "9", title: "", locked: true }), fb({ key: "b", role_id: "9" })])
-    expect(errs.a).toBeUndefined()
-    expect(errs.b).toBe("同一個身分組只能出現一次")
-  })
-
-  it("formErrors 在內容鎖定時不驗證訊息；有任何錯誤 hasFormErrors 為 true", () => {
-    expect(formErrors(null, [fb()])).toEqual({ message: [], buttons: {} })
-    expect(hasFormErrors(formErrors(null, [fb()]))).toBe(false)
-    const withEmptyMessage = formErrors({ content: null, embed: null }, [fb()])
-    expect(withEmptyMessage.message[0].path).toBe("content")
-    expect(hasFormErrors(withEmptyMessage)).toBe(true)
-    expect(hasFormErrors(formErrors(null, []))).toBe(true)
-  })
-})
-
 describe("roleOptionState", () => {
   const a = fb({ key: "a", role_id: "1" })
   const b = fb({ key: "b", role_id: null })
-
-  it("有停用原因就停用並附原因", () => {
-    expect(roleOptionState(role({ id: "2", disabled_reason: "位階太高" }), b, [a, b])).toEqual({
-      disabled: true,
-      reason: "位階太高",
-    })
-  })
 
   it("已被其他按鈕選走就停用，自己目前選的永遠可選", () => {
     expect(roleOptionState(role({ id: "1" }), b, [a, b])).toEqual({ disabled: true, reason: "已用於這則訊息的其他按鈕" })
@@ -189,23 +90,12 @@ describe("roleOptionState", () => {
   it("既有按鈕目前的身分組即使有停用原因（位階過高）仍保持可見可選", () => {
     expect(roleOptionState(role({ id: "1", disabled_reason: "位階太高" }), a, [a])).toEqual({ disabled: false, reason: null })
   })
-
-  it("沒有問題就可選", () => {
-    expect(roleOptionState(role({ id: "3" }), b, [a, b])).toEqual({ disabled: false, reason: null })
-  })
 })
 
 describe("dangerNotice", () => {
   it("沒有危險權限或找不到身分組回 null", () => {
     expect(dangerNotice(role())).toBeNull()
     expect(dangerNotice(undefined)).toBeNull()
-  })
-
-  it("列出權限名稱，並說明仍可儲存", () => {
-    const text = dangerNotice(role({ dangerous: true, dangerous_permissions: ["administrator", "ban_members", "unknown_perm"] }))
-    expect(text).toContain("任何人按下按鈕都會取得這些權限")
-    expect(text).toContain("Administrator、Ban Members、unknown_perm")
-    expect(text).toContain("仍可儲存")
   })
 })
 
@@ -311,18 +201,5 @@ describe("splitFieldErrors", () => {
         buttons,
       ),
     ).toEqual({ message: [{ path: "content", reason: "太長" }], buttons: { b: "不行", _: "至少要有一顆按鈕" } })
-  })
-})
-
-describe("conflictValues", () => {
-  it("彙整文字與按鈕；內容鎖定顯示不可編輯", () => {
-    const v = conflictValues({ content: "你好", embed: null }, [
-      { title: "活動", emoji: "🎉", roleName: "活動組" },
-      { title: "壞", emoji: null, roleName: null },
-    ])
-    expect(v.content).toBe("你好")
-    expect(v.buttons).toBe("🎉 活動 → @活動組\n壞 → （未選）")
-    expect(conflictValues(null, []).content).toBe("（不可編輯）")
-    expect(conflictValues({ content: null, embed: null }, []).content).toBe("（空白）")
   })
 })

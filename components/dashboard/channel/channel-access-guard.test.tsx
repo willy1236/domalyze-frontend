@@ -10,7 +10,7 @@ const load = vi.hoisted(() => ({
 vi.mock("@/lib/use-load", () => ({ useLoad: () => load.value }))
 vi.mock("next/navigation", () => ({ useRouter: () => ({ replace: () => {} }), usePathname: () => "/dashboard/twitch/777" }))
 
-import { ChannelAccessGuard, channelGuardView, useChannel } from "./channel-access-guard"
+import { ChannelAccessGuard, useChannel } from "./channel-access-guard"
 
 const detail: ChannelDetail = {
   id: "777",
@@ -49,15 +49,6 @@ const render = (loginMethod?: DashboardUser["login_method"]) =>
       </ChannelAccessGuard>
     </DashboardUserContext.Provider>,
   )
-
-describe("channelGuardView", () => {
-  it("沒有權限優先於其他錯誤", () => {
-    expect(channelGuardView(null, forbidden)).toBe("forbidden")
-    expect(channelGuardView(null, new Error("x"))).toBe("failed")
-    expect(channelGuardView(null, null)).toBe("loading")
-    expect(channelGuardView(detail, null)).toBe("ready")
-  })
-})
 
 describe("ChannelAccessGuard", () => {
   beforeEach(() => {

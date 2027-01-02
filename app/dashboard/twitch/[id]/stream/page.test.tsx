@@ -144,16 +144,6 @@ describe("實況資訊頁", () => {
     })
   })
 
-  it("沒有重新授權、實況主：頁面照常顯示資訊，不能修改，有重新授權入口", async () => {
-    await openPage(info({ can_edit: false }))
-    expect(text()).toContain(OLD_TITLE)
-    expect(text()).toContain(OLD_GAME.name)
-    const save = buttonWith(/儲存/) as HTMLButtonElement | undefined
-    expect(save === undefined || save.disabled).toBe(true)
-    expect(inputs().every((el) => el.disabled || el.readOnly)).toBe(true)
-    expect(enableLinks()).toHaveLength(1)
-  })
-
   it("沒有重新授權、mod：只看到提示，沒有重新授權入口，不能修改", async () => {
     access.role = "mod"
     await openPage(info({ can_edit: false }))

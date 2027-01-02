@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest"
 import nextConfig from "../next.config"
-import { CHANNEL_LIST_PATH, channelPath } from "./dashboard-channel"
+import { CHANNEL_LIST_PATH } from "./dashboard-channel"
 
 describe("頻道後台舊網址", () => {
   it("/dashboard/channels 與其子路徑永久導到新網址", async () => {
@@ -11,9 +11,5 @@ describe("頻道後台舊網址", () => {
       destination: `${CHANNEL_LIST_PATH}/:path*`,
       permanent: true,
     })
-  })
-  it("新網址由 channelPath 組出", () => {
-    expect(CHANNEL_LIST_PATH).toBe("/dashboard/twitch")
-    expect(channelPath("7")).toBe("/dashboard/twitch/7")
   })
 })

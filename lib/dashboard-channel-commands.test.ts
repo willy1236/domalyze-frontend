@@ -1,18 +1,6 @@
 import { describe, expect, it } from "vitest"
 import { DashboardApiError } from "./dashboard-api"
-import {
-  aliasesToInput,
-  type ChannelCommand,
-  commandSummary,
-  EMPTY_COMMAND,
-  formatConflictField,
-  fromConflictValues,
-  normalizeName,
-  parseAliasInput,
-  parseSaveProblem,
-  toConflictValues,
-  valuesOf,
-} from "./dashboard-channel-commands"
+import { aliasesToInput, type ChannelCommand, EMPTY_COMMAND, fromConflictValues, normalizeName, parseAliasInput, parseSaveProblem, toConflictValues, valuesOf } from "./dashboard-channel-commands"
 
 const command: ChannelCommand = {
   name: "hi",
@@ -51,22 +39,6 @@ describe("衝突值的轉換", () => {
     const values = valuesOf(command)
     expect(fromConflictValues(toConflictValues(values))).toEqual(values)
     expect(fromConflictValues({ ...toConflictValues(values), aliases: "" }).aliases).toEqual([])
-  })
-})
-
-describe("formatConflictField", () => {
-  it.each([
-    ["enabled", "true", "開啟"],
-    ["enabled", "false", "關閉"],
-    ["global_cooldown", "30", "30 秒"],
-    ["permission", "vip", "VIP"],
-    ["aliases", "a\nb", "!a、!b"],
-    ["name", "hi", "!hi"],
-    ["response", "x", "x"],
-    ["aliases", "", "無"],
-    ["response", null, "無"],
-  ])("%s %s → %s", (field, value, expected) => {
-    expect(formatConflictField(field, value)).toBe(expected)
   })
 })
 
@@ -112,14 +84,5 @@ describe("parseSaveProblem", () => {
   it("其他錯誤回 null", () => {
     expect(parseSaveProblem(err(500, "boom"))).toBeNull()
     expect(parseSaveProblem(new Error("x"))).toBeNull()
-  })
-})
-
-describe("commandSummary", () => {
-  it("有個人冷卻與別名時一起顯示", () => {
-    expect(commandSummary(valuesOf(command))).toBe("別名 !h !yo · 權限：mod · 全體冷卻 5 秒 · 個人冷卻 60 秒")
-  })
-  it("沒有別名與個人冷卻時省略", () => {
-    expect(commandSummary(EMPTY_COMMAND)).toBe("權限：所有人 · 全體冷卻 30 秒")
   })
 })

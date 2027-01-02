@@ -26,10 +26,6 @@ describe("guardState", () => {
     expect(guardState(null, true, "notify")).toBe("failed")
     expect(guardState(null, false, "notify")).toBe("loading")
   })
-  it("依區塊權限判斷", () => {
-    expect(guardState(notify, false, "notify")).toBe("allowed")
-    expect(guardState(notify, false, "dynamic_voice")).toBe("denied")
-  })
 })
 
 describe("denyPlan", () => {

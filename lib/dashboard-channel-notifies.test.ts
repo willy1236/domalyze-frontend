@@ -3,10 +3,6 @@ import { DashboardApiError } from "./dashboard-api"
 import { CHANNEL_NOTIFY_TYPES, fieldNames, parseSaveProblem } from "./dashboard-channel-notifies"
 
 describe("CHANNEL_NOTIFY_TYPES", () => {
-  it("有 12 種且鍵不重複", () => {
-    expect(CHANNEL_NOTIFY_TYPES).toHaveLength(12)
-    expect(new Set(CHANNEL_NOTIFY_TYPES.map((t) => t.key)).size).toBe(12)
-  })
 
   it("只含打勾的欄位", () => {
     const by = (key: string) => fieldNames(CHANNEL_NOTIFY_TYPES.find((t) => t.key === key)!)

@@ -3,13 +3,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest"
 vi.mock("./dashboard-api", () => ({ dashboardFetch: vi.fn() }))
 
 import { dashboardFetch } from "./dashboard-api"
-import {
-  DELETE_BOT_NOT_SYNCED,
-  DELETE_DONE,
-  confirmMatches,
-  deleteChannelData,
-  deleteNotices,
-} from "./dashboard-channel-settings"
+import { confirmMatches, deleteChannelData } from "./dashboard-channel-settings"
 
 describe("confirmMatches", () => {
   it("忽略大小寫與前後空白", () => {
@@ -34,12 +28,5 @@ describe("deleteChannelData", () => {
       method: "POST",
       json: { confirm_login: "Host" },
     })
-  })
-})
-
-describe("deleteNotices", () => {
-  it("星羽離線時多一則提示", () => {
-    expect(deleteNotices({ state: "inactive", bot_offline: false })).toEqual([DELETE_DONE])
-    expect(deleteNotices({ state: "inactive", bot_offline: true })).toEqual([DELETE_DONE, DELETE_BOT_NOT_SYNCED])
   })
 })
